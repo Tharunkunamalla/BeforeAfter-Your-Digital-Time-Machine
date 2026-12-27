@@ -1,3 +1,4 @@
+import { IconChoice } from "./IconChoice";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   X,
@@ -195,7 +196,8 @@ function Editor({ space }: { space: Space }) {
     const row = {
       ...s,
       items: s.items.filter((_, i) => selected.includes(i)),
-      time: Date.now(),
+      time: s.snapshot ? s.time : Date.now(),
+      favorite: s.auto ? true : s.favorite,
     };
     await update(row);
     set({ draft: undefined });
@@ -206,22 +208,14 @@ function Editor({ space }: { space: Space }) {
   }
   return (
     <Modal
-      title={s.snapshot ? "Save as workspace" : "Workspace details"}
+      title={s.snapshot ? "Edit snapshot" : "Workspace details"}
       close={() => set({ draft: undefined })}
     >
+      {s.auto && (
+        <small>Editing pins this snapshot to keep it in your timeline.</small>
+      )}
       <div className="row">
-        <input
-          className="short"
-          aria-label="Icon"
-          value={s.icon}
-          onChange={(e) => patch({ icon: e.target.value })}
-        />
-        <input
-          type="color"
-          aria-label="Accent"
-          value={s.color}
-          onChange={(e) => patch({ color: e.target.value })}
-        />
+        <IconChoice icon={s.icon} onPick={patch} />
         <input
           className="grow"
           autoFocus
@@ -235,7 +229,7 @@ function Editor({ space }: { space: Space }) {
             checked={!!s.favorite}
             onChange={(e) => patch({ favorite: e.target.checked })}
           />{" "}
-          Favorite
+          {s.snapshot ? "Pin" : "Favorite"}
         </label>
       </div>
       <input
@@ -251,6 +245,8 @@ function Editor({ space }: { space: Space }) {
           onChange={(e) => patch({ tags: e.target.value })}
         />
         <select
+          className="collection-choice"
+          aria-label="Collection"
           value={s.collection}
           onChange={(e) => patch({ collection: e.target.value })}
         >
@@ -299,7 +295,11 @@ function Editor({ space }: { space: Space }) {
             ))}
         </select>
         <button disabled={!s.name.trim()} className="primary" onClick={finish}>
-          {target ? "Save and switch" : "Save workspace"}
+          {target
+            ? "Save and switch"
+            : s.snapshot
+              ? "Save snapshot"
+              : "Save workspace"}
         </button>
       </footer>
     </Modal>

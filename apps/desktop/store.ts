@@ -31,6 +31,7 @@ type State = Library & {
   ready: boolean;
   previous?: Space;
   scanning: boolean;
+  conflicts: string[];
 };
 export const use = store<State>(() => ({
   items: [],
@@ -45,6 +46,7 @@ export const use = store<State>(() => ({
   ready: false,
   busy: false,
   scanning: false,
+  conflicts: [],
 }));
 export const get = use.getState,
   set = use.setState;
@@ -69,6 +71,7 @@ export async function configure(p: Prefs) {
     shortcuts: p.shortcuts,
     tray: p.tray,
   });
+  set({ conflicts: bad });
   if (bad.length) warn("Unavailable shortcuts · " + bad.join(", "));
 }
 export async function init() {

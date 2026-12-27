@@ -53,6 +53,31 @@ export const get = use.getState,
 export function warn(e: unknown) {
   set({ notice: String(e) });
 }
+export function feedback(
+  title: string,
+  detail: string,
+  warning = false,
+  prefs = get().prefs,
+) {
+  if (!prefs.notifications && !prefs.sounds) return;
+  void invoke("notify", {
+    popup: prefs.notifications,
+    sound: prefs.sounds,
+    message: { id: crypto.randomUUID(), title, detail, warning },
+  }).catch(() => warn(title + " · " + detail));
+}
+export function summary(items: Resource[]) {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const kind = item.kind === "Terminal" ? "App" : item.kind;
+    counts.set(kind, (counts.get(kind) || 0) + 1);
+  }
+  return (
+    [...counts]
+      .map(([k, n]) => n + " " + k.toLowerCase() + (n === 1 ? "" : "s"))
+      .join(" · ") || "Empty workspace"
+  );
+}
 let writes = Promise.resolve();
 export function save(data: Partial<Library>, consumed: string[] = []) {
   set(data);
@@ -72,7 +97,14 @@ export async function configure(p: Prefs) {
     tray: p.tray,
   });
   set({ conflicts: bad });
-  if (bad.length) warn("Unavailable shortcuts · " + bad.join(", "));
+  if (bad.length) {
+    warn("Unavailable shortcuts · " + bad.join(", "));
+    feedback(
+      "Shortcut unavailable",
+      "Open Settings to retry or change keys",
+      true,
+    );
+  }
 }
 export async function init() {
   try {
@@ -226,7 +258,7 @@ export async function snapshot(auto = false, focus = false) {
   };
   await save({ items: retain(upsert(list, row), prefs) });
   if (focus) set({ previous: row });
-  if (!auto) warn("Snapshot saved locally");
+  if (!auto && !focus) feedback("Snapshot saved locally", summary(items));
 }
 export const spaces = () =>
   get()
@@ -240,7 +272,15 @@ export async function action(id: string) {
     warn(prefs.paused ? "Snapshots paused" : "Snapshots resumed");
     return;
   }
-  if (id === "snapshot") return snapshot();
+  if (id === "snapshot") {
+    try {
+      await snapshot();
+    } catch (error) {
+      warn(error);
+      feedback("Snapshot failed", "Open ReDock to check the error", true);
+    }
+    return;
+  }
   if (get().busy) return;
   set({
     page: id === "restore" || id === "capture" ? "Home" : id,
@@ -252,7 +292,10 @@ export async function action(id: string) {
   if (id === "capture") set({ draft: create(await refresh()) });
   if (id === "restore") {
     if (spaces()[0]) set({ plan: spaces()[0] });
-    else warn("No workspace to restore yet");
+    else {
+      warn("No workspace to restore yet");
+      feedback("Nothing to restore", "Capture a workspace first", true);
+    }
   }
 }
 let cancelled = false;
@@ -333,9 +376,22 @@ export async function restore(space: Space, items: Resource[], mode: string) {
         report(item, String(e), true);
       }
     }
+    const failed = get().results?.some((r) => r.failed);
     const original = get().items.find((s) => s.id === space.id);
     if (original && get().results?.some((r) => !r.failed))
       await update({ ...original, restored: Date.now() });
+    feedback(
+      cancelled
+        ? "Restore cancelled"
+        : failed
+          ? "Restore needs attention"
+          : "Restore finished",
+      cancelled || failed ? "See the restore report in ReDock" : summary(items),
+      !!failed || cancelled,
+    );
+  } catch (error) {
+    feedback("Restore interrupted", "Check the report before retrying", true);
+    throw error;
   } finally {
     set({ busy: false });
     void refresh().catch(warn);

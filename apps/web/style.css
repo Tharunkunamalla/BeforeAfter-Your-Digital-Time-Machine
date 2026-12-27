@@ -727,27 +727,6 @@ details p {
     transform: translateY(-6px);
   }
 }
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 26px;
-    height: 26px;
-    border: 1px solid #ed234777;
-    border-radius: 50%;
-    pointer-events: none;
-    transform: translate(-100px, -100px);
-    transition:
-      transform 0.13s ease-out,
-      scale 0.2s;
-    z-index: 40;
-  }
-  .wide {
-    background: #ed234721;
-    border-color: transparent;
-  }
-}
 @media (max-width: 850px) {
   nav .links {
     display: none;

@@ -1,4 +1,13 @@
-# BeforeAfter 0.1.0 preview
+# BeforeAfter 0.2.0
+
+- The Windows build now bundles the extension with a stable ID and a local host. Connect detects standard Chrome, Edge and Brave installations and registers the selected browser without a terminal. Unpublished extension loading still requires one manual browser step per profile.
+- Added immediate theme application, shortcut recording and conflict warnings, frosted menus on supported WebView versions, icon selection, narrow scrollbars, snapshot inspection and editing, and the website purpose section.
+- 11 local TypeScript tests and six Windows Rust test executions passed. The UI harness checked light mode, shortcut recording, timeline controls, icon selection, collection layout and snapshot editing at 760 and 1210 pixels. The website section was checked at 390 and 1440 pixels.
+- The [Windows packages](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/actions/runs/52131008466) built before the hosted WebView smoke test timed out. The same executable then passed locally with disposable data, including capture, persistence, restart, restore, existing-window reuse, missing executable handling, trash and recovery. Ctrl+Alt+S was unavailable locally. Ctrl+Alt+Shift+S worked for capture and Ctrl+Alt+T worked for Timeline. No user preferences were changed.
+- [Isolated browser verification](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/actions/runs/52133008007) passed against those packages. The runner exercised the production Chrome registration function, checked the real per-user manifest and used a separate Chromium test registry entry to check extension messaging and live tab capture. The test loaded the bundled extension in a disposable profile. Full manual onboarding in branded browsers and grouped tab restoration remain unverified.
+- Unsigned NSIS and MSI installation and upgrade UI still need real-device verification. The website package includes the same NSIS executable, SHA-256 DBBC2DD2A310A5C93E4AFF9E16AD83D58A231AA52544718CE760148F27346402.
+
+## Previous 0.1.0 preview
 
 ## Implemented
 

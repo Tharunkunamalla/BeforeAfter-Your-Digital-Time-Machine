@@ -5,6 +5,7 @@ mod icons;
 mod library;
 mod restore;
 mod storage;
+mod feedback;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use storage::*;
@@ -30,25 +31,35 @@ fn action(app: &AppHandle, id: &str) {
                 });
                 let _ = w.center();
             }
-            let _ = w.show();
             let _ = w.unminimize();
+            let _ = w.show();
             let _ = w.set_focus();
         }
-        let _ = app.emit("action", id);
+        let _ = w.emit("action", id);
     }
 }
 #[tauri::command]
 async fn configure(app: AppHandle, shortcuts: Vec<String>, tray: bool) -> Vec<String> {
     TRAY.store(tray, Ordering::Relaxed);
     let manager = app.global_shortcut();
-    let _ = manager.unregister_all();
+    // Serialize configuration and leave unchanged Windows registrations alone.
+    static ACTIVE: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+    let mut active = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
+    active.resize(5, String::new());
+    for (i, old) in active.iter_mut().enumerate() {
+        if !old.is_empty() && shortcuts.get(i) != Some(old) {
+            let _ = manager.unregister(old.replace("Ctrl+", "Control+").as_str());
+            old.clear();
+        }
+    }
     let mut failures = vec![];
-    for (key, id) in shortcuts
+    for (i, (key, id)) in shortcuts
         .iter()
         .zip(["capture", "restore", "switcher", "Timeline", "snapshot"])
+        .enumerate()
     {
-        if !key.is_empty()
-            && manager
+        if key.is_empty() || active[i] == *key { continue; }
+        if manager
                 .on_shortcut(key.replace("Ctrl+", "Control+").as_str(), move |app, _, event| {
                     if event.state() == ShortcutState::Pressed {
                         let handle = app.clone();
@@ -57,7 +68,9 @@ async fn configure(app: AppHandle, shortcuts: Vec<String>, tray: bool) -> Vec<St
                 })
                 .is_err()
         {
-            failures.push(key.clone())
+            failures.push(key.clone());
+        } else {
+            active[i] = key.clone();
         }
     }
     failures
@@ -213,7 +226,7 @@ fn main() {
             action(app, "Home")
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![native, configure, display])
+        .invoke_handler(tauri::generate_handler![native, configure, display, feedback::notify, feedback::present, feedback::dismiss])
         .setup(|app| {
             let menu = MenuBuilder::new(app)
                 .text("Home", "Open ReDock")
@@ -236,6 +249,7 @@ fn main() {
             Ok(())
         })
         .on_window_event(|w, e| match e {
+            _ if w.label() != "main" => {}
             tauri::WindowEvent::CloseRequested { api, .. } if TRAY.load(Ordering::Relaxed) => {
                 api.prevent_close();
                 let _ = w.hide();

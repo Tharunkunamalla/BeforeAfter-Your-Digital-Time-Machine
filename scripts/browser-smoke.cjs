@@ -64,7 +64,7 @@ module.exports = async (page, dir) => {
     await tab.route("https://example.org/**", (r) =>
       r.fulfill({
         contentType: "text/html",
-        body: "<title>BeforeAfter test</title>",
+        body: "<title>ReDock test</title>",
       }),
     );
     await tab.goto("https://example.org/fixture");

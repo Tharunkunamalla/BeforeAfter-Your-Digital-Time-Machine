@@ -1,8 +1,8 @@
 [package]
-name="beforeafter"
+name="redock"
 version="0.1.0"
 edition="2021"
-default-run="beforeafter"
+default-run="redock"
 
 [build-dependencies]
 tauri-build="2"
@@ -19,7 +19,7 @@ windows={version="0.58",features=["Win32_UI_WindowsAndMessaging","Win32_System_T
 rfd="0.15"
 
 [[bin]]
-name="beforeafter-host"
+name="redock-host"
 path="../../native-host/main.rs"
 
 [profile.dev]

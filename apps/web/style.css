@@ -653,22 +653,58 @@ details p {
   margin-top: 14px;
   max-width: 740px;
 }
+.wrap.faq {
+  border-bottom: 0;
+  padding-bottom: clamp(54px, 7vw, 96px);
+}
+.faq summary svg {
+  color: var(--red);
+  flex: none;
+  transition: transform .2s;
+}
 #download {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: clamp(26px, 4vw, 72px) clamp(26px, 4vw, 72px) 0 0;
   display: grid;
   justify-items: center;
   text-align: center;
   gap: 25px;
-  padding: 105px 20px;
-  background: #151517;
+  padding: clamp(64px, 6vw, 98px) 20px;
+  background: radial-gradient(ellipse at 50% -22%, #68152b, transparent 60%), #131315;
   color: white;
   --ink: #fff;
   --bg: #171719;
+}
+#download::before, #download::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 50%;
+  background: repeating-radial-gradient(ellipse 88% 105% at 104% 92%,
+    transparent 0 20px, #ff526e55 21px, transparent 22px);
+  mask-image: linear-gradient(to left, black, transparent 77%);
+}
+#download::after {
+  inset: 0 50% 0 0;
+  transform: scaleX(-1);
+}
+#download img {
+  width: clamp(56px, 5vw, 72px);
+  filter: drop-shadow(0 8px 28px #ed23474d);
+}
+#download h2 {
+  font-size: clamp(36px, 5.2vw, 76px);
+  letter-spacing: -.065em;
+  line-height: 1.04;
+  margin-bottom: 12px;
 }
 #download .cta {
   animation: bob 4s infinite;
 }
 #download small {
-  color: #aaa;
+  color: #b9b6be;
 }
 .shared {
   max-width: 810px;
@@ -834,6 +870,14 @@ details p {
 }
 
 footer.site-footer {
+  --ink: #faf9fa;
+  --muted: #b9b6be;
+  --line: #ffffff20;
+  --red: #ff718a;
+  background: #131315;
+  box-shadow: 0 0 0 100vmax #131315;
+  clip-path: inset(0 -100vmax);
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   align-items: start;
@@ -866,14 +910,13 @@ footer.site-footer {
 .footer-links svg { opacity: .65; }
 .site-footer .contribute {
   padding: 8px 14px;
-  border: 1px solid #ed234738;
-  background: #ed23470b;
-  color: #bd1034;
+  border: 1px solid #ff526e55;
+  background: #ed234714;
+  color: #ff8298;
   border-radius: 99px;
   font-size: 13px;
   font-weight: 600;
 }
-.dark .contribute { color: #ff8298; }
 .site-footer .contribute:hover { background: #cf1438; color: white; }
 .footer-base {
   grid-column: 1 / -1;

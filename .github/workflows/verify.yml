@@ -1,0 +1,51 @@
+name: Windows integration
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Windows workflow run on main
+        required: true
+  workflow_call:
+    inputs:
+      build:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integration:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build }}
+        run: |
+          if ($env:BUILD_ID -notmatch '^[0-9]+$') {throw 'Invalid run'}
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:BUILD_ID" | ConvertFrom-Json
+          if($run.path -ne '.github/workflows/windows.yml' -or $run.head_branch -ne 'main' -or $run.event -ne 'workflow_dispatch' -or $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY){throw 'Unexpected artifact source'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: BeforeAfter-Windows
+          run-id: ${{ inputs.build }}
+          github-token: ${{ github.token }}
+          path: package
+      - name: Prepare browser runtimes
+        run: |
+          $installer=Join-Path $env:RUNNER_TEMP 'WebViewSetup.exe'
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+          $signature=Get-AuthenticodeSignature $installer
+          if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Microsoft Corporation'){throw 'Invalid WebView2 installer'}
+          Start-Process -FilePath $installer -ArgumentList '/silent /install' -WindowStyle Hidden -Wait
+          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -ErrorAction SilentlyContinue
+          npm install --no-save --package-lock=false playwright-core@1.56.1
+          npx playwright-core install chromium --no-shell
+      - name: Verify packaged app and Chromium bridge
+        env:
+          BA_BROWSER_TEST: "1"
+        run: node scripts/windows-smoke.cjs package/apps/desktop/src-tauri/target/release/beforeafter.exe

@@ -3,6 +3,7 @@ mod capture;
 mod restore;
 mod storage;
 mod library;
+mod icons;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use storage::*;
@@ -72,6 +73,7 @@ async fn display(app: AppHandle, mode: String) {
 }
 fn run(op: &str, args: Value) -> Result<Value> {
     match op {
+        "icons" => return icons::icons(args),
         "scan" => return capture::scan(args["folders"] != false).map(Value::Array),
         "restore" => {
             return restore::restore(

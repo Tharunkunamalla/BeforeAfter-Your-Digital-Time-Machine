@@ -32,7 +32,7 @@ try {
         param($g)
         for ($n=0;$n -lt 34;$n++){
             $pen=[Drawing.Pen]::new([Drawing.Color]::FromArgb((228-6*$n),237,35,71),1.35)
-            try {$g.DrawEllipse($pen,(-80-5*$n),(255-4*$n),(132+11*$n),(110+9*$n))}
+            try {$g.DrawEllipse($pen,(-80-5*$n),(279-3*$n),(132+11*$n),(110+9*$n))}
             finally {$pen.Dispose()}
         }
         $g.DrawImage($logo,18,27,44,44)

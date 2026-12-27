@@ -26,7 +26,7 @@ test("Windows bundle includes host executable and unpacked extension", () => {
     "BrowserExtension/",
   );
   assert.equal(
-    config.bundle.resources["target/release/beforeafter-host.exe"],
-    "Bridge/beforeafter-host.exe",
+    config.bundle.resources["target/release/redock-host.exe"],
+    "Bridge/redock-host.exe",
   );
 });

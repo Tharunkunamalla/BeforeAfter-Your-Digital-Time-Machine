@@ -109,7 +109,7 @@ test("Chromium adapter filters private tabs, restores groups in order and handle
   });
   await setImmediate();
   assert.deepEqual(
-    messages[1].tabs.map((x: any) => x.path),
+    structuredClone(messages[1].tabs).map((x: any) => x.path),
     ["https://example.com/"],
   );
   assert.deepEqual(opened, ["https://one.test/", "https://two.test/"]);

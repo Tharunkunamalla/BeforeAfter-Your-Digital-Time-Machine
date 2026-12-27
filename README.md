@@ -10,8 +10,8 @@ ReDock is a Windows workspace manager and a separate interactive React website. 
 
 Upgrading from BeforeAfter? Quit the previous app first. ReDock uses your existing local library if there is no new ReDock library yet. For browser capture, reconnect the browser and load the updated extension.
 
-1. Sign in to GitHub and open [Windows builds](https://github.com/Tharunkunamalla/ReDock/actions/workflows/windows.yml). Select a successful run and download **ReDock-Windows**. Build artifacts expire.
-2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `ReDock_0.2.1_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
+1. [Download ReDock for Windows x64](https://github.com/Tharunkunamalla/ReDock/releases/latest/download/ReDock-setup.exe). No sign-in or archive extraction is required.
+2. The preview is unsigned. Check the SHA-256 checksum against the [latest release notes](https://github.com/Tharunkunamalla/ReDock/releases/latest) before running `ReDock-setup.exe` for the current user.
 3. Open ReDock. Choose a capture interval or keep automatic snapshots disabled. Capture a workspace and review individual items. Use Add to attach known document paths or a VS Code folder.
 4. Restore in Merge mode to keep your work open. Switch takes a snapshot and minimizes other windows. Selective starts with an empty selection. Requests to open files and browser URLs may be unverified. See the report before retrying.
 5. Closing to the tray is enabled by default. Use Quit in the tray menu before upgrading or uninstalling. Windows WebView2 Runtime is required.
@@ -83,7 +83,9 @@ The optional Windows smoke test requires playwright-core on the Node module path
 
 ## Website and sharing
 
-Serve `apps/web/dist` as static files. After building the NSIS installer, run `.\scripts\package-site.ps1` to rebuild the website with a direct, bundled Windows download. You can supply a custom installer path with `-Installer`. Set `VITE_DOWNLOAD_URL` when building to point at a trusted Windows download. By default, buttons point to the GitHub Actions workflow. No website deployment or public release is required for local use. The website's sample windows illustrate the workflow. Desktop records are created by users or real capture.
+Serve `apps/web/dist` as static files. The public download buttons follow the latest GitHub release. Attach the tested Windows x64 installer as `ReDock-setup.exe` to each new release before marking it latest. The website then picks up the new version without a redeploy.
+
+For a self-contained build, run `.\scripts\package-site.ps1` after building the NSIS installer. You can supply a custom installer path with `-Installer` or set `VITE_DOWNLOAD_URL` for a different trusted download when building the website. The website's sample windows illustrate the workflow. Desktop records are created by users or real capture.
 
 To make share links accessible to others, set the deployed website URL in desktop Settings. The default localhost address is for development. Review each public URL path and type a public name and description. Shared links use a compressed fragment with a 4,500-byte compressed limit. The file option allows up to 200 KB. A recipient can download the file and use Import on Home. No imported application is launched. Recommendations must be mapped manually by adding a trusted app. Only open links you trust.
 

@@ -14,7 +14,7 @@ function Popup() {
       if (r.error) throw Error(r.error);
       set(
         save
-          ? "Queued locally · open BeforeAfter to finish saving"
+          ? "Queued locally · open ReDock to finish saving"
           : r.enabled
             ? "Connected to desktop"
             : "Browser capture disabled",
@@ -32,7 +32,7 @@ function Popup() {
     <main>
       <header>
         <img width="32" src="icon.png" />
-        BeforeAfter
+        ReDock
       </header>
       <small>{status}</small>
       <h2>Save browser tabs</h2>

@@ -938,3 +938,12 @@ footer.site-footer {
   .footer-base { font-size: 12px; }
   .footer-links a { gap: 4px; }
 }
+
+
+.purpose {display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+.purpose ol {display:grid;gap:24px}
+.purpose li {display:flex;gap:18px;align-items:flex-start}
+.purpose li svg {flex:none;color:var(--red);margin-top:4px}
+.purpose b {font-size:20px;letter-spacing:-.04em}
+.purpose li p {font-size:16px;margin-top:5px}
+@media(max-width:850px){.purpose{grid-template-columns:1fr;gap:36px}}

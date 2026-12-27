@@ -1,6 +1,15 @@
 import { useState, useEffect } from "react";
-import { defaults, type Prefs } from "../../packages/model";
-import { use, save, configure, refresh, call, action, warn } from "./store";
+import { alternateKeys, defaults, type Prefs } from "../../packages/model";
+import {
+  use,
+  save,
+  configure,
+  refresh,
+  call,
+  action,
+  warn,
+  feedback,
+} from "./store";
 import { Modal } from "./dialogs";
 import logo from "../../logo.svg";
 function Connect() {
@@ -281,6 +290,37 @@ export function Settings() {
         </button>
       </section>
       <section>
+        <h3>Notifications and sounds</h3>
+        <small>
+          Get feedback for saves, restores and shortcut conflicts. Automatic
+          snapshots stay silent.
+        </small>
+        <label>
+          Desktop notifications
+          <input
+            type="checkbox"
+            checked={p.notifications}
+            onChange={(e) => patch({ notifications: e.target.checked })}
+          />
+        </label>
+        <label>
+          Confirmation sounds
+          <input
+            type="checkbox"
+            checked={p.sounds}
+            onChange={(e) => patch({ sounds: e.target.checked })}
+          />
+        </label>
+        <button
+          disabled={!p.sounds && !p.notifications}
+          onClick={() =>
+            feedback("ReDock preview", "This is a test notification", false, p)
+          }
+        >
+          Test feedback
+        </button>
+      </section>
+      <section>
         <h3>Shortcuts</h3>
         <small>
           Press a shortcut in a field to record it. Backspace disables it. Save
@@ -336,10 +376,25 @@ export function Settings() {
           </label>
         ))}
         {conflicts.length > 0 && (
-          <p className="accent" role="alert">
-            Already in use or unavailable · {conflicts.join(", ")}. Choose
-            another combination.
-          </p>
+          <>
+            <p className="accent" role="alert">
+              Windows could not register {conflicts.join(", ")}. Quit any older
+              copy from the tray and retry, or try alternate keys.
+            </p>
+            <button onClick={() => void configure(prefs)}>
+              Retry saved shortcuts
+            </button>
+            <button
+              onClick={() =>
+                patch({ shortcuts: alternateKeys(p.shortcuts, conflicts) })
+              }
+            >
+              Suggest alternatives
+            </button>
+            <small>
+              Review the keys above and save changes to test availability.
+            </small>
+          </>
         )}
         <button onClick={() => patch({ shortcuts: defaults.shortcuts })}>
           Reset shortcuts

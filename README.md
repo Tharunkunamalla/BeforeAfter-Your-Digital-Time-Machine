@@ -7,31 +7,20 @@ BeforeAfter is a Windows workspace manager and a separate interactive React webs
 ## Install the Windows preview
 
 1. Sign in to GitHub and open [Windows builds](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/actions/workflows/windows.yml). Select a successful run and download **BeforeAfter-Windows**. Build artifacts expire.
-2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `BeforeAfter_0.1.0_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
+2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `BeforeAfter_0.2.0_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
 3. Open BeforeAfter. Choose a capture interval or keep automatic snapshots disabled. Capture a workspace and review individual items. Use Add to attach known document paths or a VS Code folder.
 4. Restore in Merge mode to keep your work open. Switch takes a snapshot and minimizes other windows. Selective starts with an empty selection. Requests to open files and browser URLs may be unverified. See the report before retrying.
 5. Closing to the tray is enabled by default. Use Quit in the tray menu before upgrading or uninstalling. Windows WebView2 Runtime is required.
 
-## Browser extension
+## Connect a browser
 
-The desktop works without the extension. The optional bridge needs an open browser profile for profile-specific restores.
+The Windows preview bundles the extension and its local host. No terminal or ID entry is needed.
 
-1. Open `chrome://extensions`, `edge://extensions` or `brave://extensions`. Enable developer mode, load unpacked and select `apps/extension/dist`. Copy the 32-letter extension ID.
-2. In PowerShell at the extracted archive root or source root, run the following with the actual ID. Close existing bridge connections before replacing an installation.
+1. In onboarding or Settings, choose **Connect Chrome**, **Connect Edge** or **Connect Brave**. BeforeAfter detects standard installations and registers the local host under your Windows account for the selected browser.
+2. The first time, open the browser’s extension manager. Enable Developer mode, select **Load unpacked** and choose the **BrowserExtension** directory shown in BeforeAfter. Use **Copy folder path** to paste the location in the folder picker. If an earlier preview was loaded from a ZIP, remove that older extension and load this bundled one.
+3. Wait for the connected count or choose **Test connection**. In the extension popup, choose the current window, all windows or selected tabs. Popup saves are queued until the desktop refreshes. Settings → Browser tabs controls whether tabs are included.
 
-```powershell
-.\scripts\bridge.ps1 -ExtensionId YOUR_EXTENSION_ID
-```
-
-The script copies the host and a restricted manifest to `%LOCALAPPDATA%\BeforeAfter\Bridge`. It registers the current user under Chrome, Edge and Brave. Only one approved extension ID is supported at a time. Reload the extension, open its popup and click Reconnect. Check Settings in BeforeAfter. A popup save is queued until the desktop refreshes. Use Home refresh to consume it immediately.
-
-To disconnect, remove the unpacked extension, close connected browsers, then run the following.
-
-```powershell
-.\scripts\bridge.ps1 -ExtensionId YOUR_EXTENSION_ID -Remove
-```
-
-The desktop uninstaller does not remove this separate registration or private history. Delete local data from Settings before uninstalling if desired. Store distribution requires a stable approved ID, reviewed permissions and separate browser store submissions. No extension is installed silently.
+The extension is unpublished. Users must approve loading it in each browser profile. Use the extension manager to remove it before uninstalling the desktop app. The per-user bridge files remain under `%LOCALAPPDATA%\\BeforeAfter\\Bridge`. Developers can remove that registration with `scripts/bridge.ps1 -ExtensionId jjicpimohbjhjdpjjgdcjhcgjkjkomkl -Remove` after closing connected browsers. The desktop library is separate.
 
 ## Keyboard
 
@@ -43,7 +32,7 @@ The desktop uninstaller does not remove this separate registration or private hi
 | Ctrl + Alt + T | Timeline |
 | Ctrl + Alt + Q | Quick snapshot |
 
-In the switcher, type a name, tag, collection or resource. Use arrows and Enter, Tab for favorites, Escape to hide. Change or clear the defaults in Settings.
+In the switcher, type a name, tag, collection or resource. Use arrows and Enter, Tab for favorites, Escape to hide. In Settings, focus a shortcut field and press a new combination, or press Backspace to disable one. Select Save changes. If Windows reports a conflict, choose another combination. Theme changes take effect immediately.
 
 ## Development
 
@@ -63,7 +52,7 @@ npm run build
 cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
 cargo build --release --bin beforeafter-host --manifest-path apps/desktop/src-tauri/Cargo.toml
 node scripts/check-host.mjs
-npm run desktop -- build
+npm run desktop -- build --config src-tauri/browser.conf.json
 ```
 
 For a clean hosted build run the manual Windows workflow. The extension and static website are under their respective dist directories. The Rust target directory contains the Windows host and bundle paths above. To regenerate icons use `npm run desktop -- icon ../../logo.svg`.
@@ -90,19 +79,20 @@ To make share links accessible to others, set the deployed website URL in deskto
 .github/workflows/windows.yml
 apps/
   desktop/
-    index.html  main.tsx  dialogs.tsx  library.tsx  settings.tsx
+    index.html  main.tsx  IconChoice.tsx  dialogs.tsx  library.tsx  settings.tsx
     store.ts  style.css  vite.config.ts
     src-tauri/
       Cargo.toml  Cargo.lock  build.rs  tauri.conf.json
       icons/{128x128.png,icon.ico,icon.png}
-      src/{main,capture,restore,storage,library,icons}.rs
+      browser.conf.json
+      src/{main,bridge,capture,restore,storage,library,icons}.rs
   extension/
     index.html  main.tsx  background.ts  style.css  vite.config.ts
     public/{manifest.json,icon.png}
   native-host/main.rs
-  web/{index.html,main.tsx,demo.tsx,style.css,vite.config.ts}
+  web/{index.html,main.tsx,demo.tsx,workspaces.tsx,workspaces.css,style.css,vite.config.ts}
 packages/{model,share}.ts
-scripts/{bridge.ps1,check-host.mjs,windows-smoke.cjs,package-site.ps1}
+scripts/{bridge.ps1,browser-smoke.cjs,check-host.mjs,windows-smoke.cjs,package-site.ps1}
 tests/{library.test.ts,extension.test.ts,BeforeAfterFixture.cs}
 .gitignore  logo.svg  package.json  package-lock.json  tsconfig.json
 PLAN.md  PROGRESS.md  README.md

@@ -1,0 +1,43 @@
+body {
+  width: 320px;
+  background: #171719;
+  color: white;
+  font: 14px system-ui;
+  color-scheme: dark;
+}
+main {
+  padding: 22px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+small {
+  display: block;
+  color: #c7c4ca;
+  line-height: 1.6;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+select,
+input,
+button {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #424245;
+  border-radius: 9px;
+  background: #242426;
+  margin-bottom: 9px;
+  box-sizing: border-box;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+button:first-of-type {
+  background: #d81c40;
+}

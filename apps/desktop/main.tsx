@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { MotionConfig, motion } from "motion/react";
 import {
   Home,
@@ -415,15 +417,66 @@ function App() {
     </div>
   );
 }
-window.addEventListener("unhandledrejection", (e) => warn(e.reason));
-createRoot(document.getElementById("root")!).render(
-  <MotionConfig reducedMotion="user">
-    <App />
-  </MotionConfig>,
-);
-listen<string>("action", (e) => action(e.payload))
-  .then(init)
-  .catch((e) => {
-    warn(e);
-    display("home");
-  });
+type Alert = { id: string; title: string; detail: string; warning: boolean };
+function Feedback() {
+  const [alert, show] = useState<Alert>();
+  useEffect(() => {
+    const receive = () => void invoke<Alert>("present").then(show);
+    window.addEventListener("feedback", receive);
+    receive();
+    return () => window.removeEventListener("feedback", receive);
+  }, []);
+  useEffect(() => {
+    if (!alert) return;
+    const timer = setTimeout(
+      () => void invoke("dismiss", { id: alert.id }),
+      3200,
+    );
+    return () => clearTimeout(timer);
+  }, [alert]);
+  if (!alert) return null;
+  return (
+    <motion.div
+      key={alert.id}
+      role="status"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: [0, 1, 1, 0], y: [8, 0, 0, 4] }}
+      transition={{ duration: 3.2, times: [0, 0.06, 0.94, 1] }}
+      style={{
+        display: "flex",
+        height: "100vh",
+        padding: "14px 18px",
+        gap: 15,
+        alignItems: "center",
+        border: "1px solid #39393f",
+        color: "#fafafa",
+        font: '14px/1.5 "Inter Variable", system-ui',
+      }}
+    >
+      <img src={logo} width="42" alt="ReDock" />
+      <div>
+        <b style={{ fontSize: 16, color: alert.warning ? "#ff8597" : "white" }}>
+          {alert.title}
+        </b>
+        <div style={{ color: "#c0c0cb", fontSize: 13 }}>{alert.detail}</div>
+      </div>
+    </motion.div>
+  );
+}
+if (isTauri() && getCurrentWindow().label === "feedback") {
+  document.body.style.background = "#19191d";
+  createRoot(document.getElementById("root")!).render(<Feedback />);
+} else {
+  window.addEventListener("unhandledrejection", (e) => warn(e.reason));
+  createRoot(document.getElementById("root")!).render(
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>,
+  );
+  listen<string>("action", (e) => action(e.payload))
+    .then(init)
+    .catch((e) => {
+      warn(e);
+      display("home");
+    });
+}

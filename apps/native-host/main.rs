@@ -28,8 +28,12 @@ fn handle(msg: Value) -> Result<Value> {
     let heartbeat = now().saturating_sub(state["seen"].as_u64().unwrap_or(0)) >= 15000;
     let disabled = library["prefs"]["browser"] == false;
     let clear = disabled && !state["tabs"].is_null();
-    if clear {state["tabs"] = Value::Null;}
-    if heartbeat {state["seen"] = now().into();}
+    if clear {
+        state["tabs"] = Value::Null;
+    }
+    if heartbeat {
+        state["seen"] = now().into();
+    }
     if let Some(tabs) = msg["tabs"].as_array() {
         if library["prefs"]["browser"] == false {
             return Err("Browser capture disabled".into());

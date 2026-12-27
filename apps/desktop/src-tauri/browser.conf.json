@@ -1,1 +1,1 @@
-{"bundle":{"resources":{"../../extension/dist/":"BrowserExtension/","target/release/beforeafter-host.exe":"Bridge/beforeafter-host.exe"}}}
+{"bundle":{"resources":{"../../extension/dist/":"BrowserExtension/","target/release/redock-host.exe":"Bridge/redock-host.exe"}}}

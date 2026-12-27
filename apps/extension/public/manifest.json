@@ -1,11 +1,24 @@
 {
   "manifest_version": 3,
   "name": "BeforeAfter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Save and reopen your workspace tabs with the local BeforeAfter desktop app.",
-  "permissions": ["tabs", "tabGroups", "nativeMessaging", "storage", "alarms"],
-  "background": { "service_worker": "background.js" },
-  "action": { "default_popup": "index.html" },
-  "icons": { "128": "icon.png" },
-  "incognito": "not_allowed"
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "nativeMessaging",
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "index.html"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "incognito": "not_allowed",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvoa8mRThFMWi4DWU/N7PJgqMPmanB0Q+utjTHiW5TNYIM4Kv6ukCDUBQLuFgYILsXhlshz4sn1bt4+2IdEr9cMNUQfqkmceeh5E3M5ecb80JYO3uiBz363LB+WPG2up1YCblZ6SZ2fVjICppcKWevAjTR4Cy5vDFAdnf1eBRKfbQUg4jBoSM04ex0fBSt35oF/elNzAI1qcBZAD0+3CRgZ7VrqrEcSX9iiW3puXySC855bNalbMyMcwCcriM+GVHyp3PGQ/xKluGEV1f7+ICQhsBPJp1+hVNYWG1JpXwwioQcOjgsvSTbFviQpMCPAJV54vRdDUwrEwDDTU1fiuBpQIDAQAB"
 }

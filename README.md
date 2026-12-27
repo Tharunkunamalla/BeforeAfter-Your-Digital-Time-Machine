@@ -103,7 +103,7 @@ apps/
   web/{index.html,main.tsx,demo.tsx,style.css,vite.config.ts}
 packages/{model,share}.ts
 scripts/{bridge.ps1,check-host.mjs,windows-smoke.cjs,package-site.ps1}
-tests/{library.test.ts,BeforeAfterFixture.cs}
+tests/{library.test.ts,extension.test.ts,BeforeAfterFixture.cs}
 .gitignore  logo.svg  package.json  package-lock.json  tsconfig.json
 PLAN.md  PROGRESS.md  README.md
 ```

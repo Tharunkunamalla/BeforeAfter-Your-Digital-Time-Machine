@@ -72,7 +72,7 @@ The optional Windows smoke test requires playwright-core on the Node module path
 
 ## Website and sharing
 
-Serve `apps/web/dist` as static files. Set `VITE_DOWNLOAD_URL` when building to point at a trusted Windows download. By default, buttons point to the GitHub Actions workflow. No website deployment or public release is required for local use. The website's sample windows illustrate the workflow. Desktop records are created by users or real capture.
+Serve `apps/web/dist` as static files. After building the NSIS installer, run `.\scripts\package-site.ps1` to rebuild the website with a direct, bundled Windows download. You can supply a custom installer path with `-Installer`. Set `VITE_DOWNLOAD_URL` when building to point at a trusted Windows download. By default, buttons point to the GitHub Actions workflow. No website deployment or public release is required for local use. The website's sample windows illustrate the workflow. Desktop records are created by users or real capture.
 
 To make share links accessible to others, set the deployed website URL in desktop Settings. The default localhost address is for development. Review each public URL path and type a public name and description. Shared links use a compressed fragment with a 4,500-byte compressed limit. The file option allows up to 200 KB. A recipient can download the file and use Import on Home. No imported application is launched. Recommendations must be mapped manually by adding a trusted app. Only open links you trust.
 
@@ -102,7 +102,7 @@ apps/
   native-host/main.rs
   web/{index.html,main.tsx,demo.tsx,style.css,vite.config.ts}
 packages/{model,share}.ts
-scripts/{bridge.ps1,check-host.mjs,windows-smoke.cjs}
+scripts/{bridge.ps1,check-host.mjs,windows-smoke.cjs,package-site.ps1}
 tests/{library.test.ts,BeforeAfterFixture.cs}
 .gitignore  logo.svg  package.json  package-lock.json  tsconfig.json
 PLAN.md  PROGRESS.md  README.md

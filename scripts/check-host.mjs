@@ -3,15 +3,15 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-const dir = mkdtempSync(join(tmpdir(), "BeforeAfter-host-"));
-const exe = join(dir, "beforeafter-host.exe");
+const dir = mkdtempSync(join(tmpdir(), "ReDock-host-"));
+const exe = join(dir, "redock-host.exe");
 copyFileSync(
   process.argv[2] ||
-    "apps/desktop/src-tauri/target/release/beforeafter-host.exe",
+    "apps/desktop/src-tauri/target/release/redock-host.exe",
   exe,
 );
 const allowed = "chrome-extension://" + "a".repeat(32) + "/";
-writeFileSync(join(dir, "beforeafter-host.origin"), allowed);
+writeFileSync(join(dir, "redock-host.origin"), allowed);
 function request(message, origin = allowed) {
   const body = Buffer.from(
     JSON.stringify({

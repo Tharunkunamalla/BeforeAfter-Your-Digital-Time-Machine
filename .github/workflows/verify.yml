@@ -31,7 +31,7 @@ jobs:
           if($run.path -ne '.github/workflows/windows.yml' -or $run.head_branch -ne 'main' -or $run.event -ne 'workflow_dispatch' -or $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY){throw 'Unexpected artifact source'}
       - uses: actions/download-artifact@v4
         with:
-          name: BeforeAfter-Windows
+          name: ReDock-Windows
           run-id: ${{ inputs.build }}
           github-token: ${{ github.token }}
           path: package

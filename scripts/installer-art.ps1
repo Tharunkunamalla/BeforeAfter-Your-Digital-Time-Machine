@@ -26,7 +26,7 @@ try {
     Write-WizardBitmap header 150 57 '#ffffff' {
         param($g)
         $g.DrawImage($logo,8,13,31,31)
-        Write-Label $g 'BeforeAfter' 16 42 17 '#18181b' 'Bold'
+        Write-Label $g 'ReDock' 16 42 17 '#18181b' 'Bold'
     }
     Write-WizardBitmap sidebar 164 314 '#151517' {
         param($g)
@@ -36,7 +36,7 @@ try {
             finally {$pen.Dispose()}
         }
         $g.DrawImage($logo,18,27,44,44)
-        Write-Label $g 'BeforeAfter' 20 15 79 '#ffffff' 'Bold'
+        Write-Label $g 'ReDock' 20 15 79 '#ffffff' 'Bold'
         Write-Label $g 'Leave everything.' 14 16 120 '#eeeeef' 'Regular'
         Write-Label $g 'Lose nothing.' 14 16 140 '#ff6684' 'Bold'
     }

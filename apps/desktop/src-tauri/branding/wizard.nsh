@@ -3,17 +3,17 @@
 !define MUI_BGCOLOR "FFFFFF"
 !define MUI_TEXTCOLOR "19191C"
 !define MUI_INSTFILESPAGE_COLORS "E6E6EC 19191C"
-!define MUI_WELCOMEPAGE_TITLE "Welcome to BeforeAfter"
-!define MUI_WELCOMEPAGE_TEXT "Save your workspace and pick up where you left off.$\r$\n$\r$\nSetup installs BeforeAfter for your Windows account, including the optional browser companion.$\r$\n$\r$\nChoose Next to continue."
-!define MUI_FINISHPAGE_TITLE "BeforeAfter is ready"
-!define MUI_FINISHPAGE_TEXT "Open BeforeAfter to capture your first workspace or return to an existing one."
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "Remove BeforeAfter from this computer? Your saved workspaces stay on this device."
-!define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "BeforeAfter installed"
+!define MUI_WELCOMEPAGE_TITLE "Welcome to ReDock"
+!define MUI_WELCOMEPAGE_TEXT "Save your workspace and pick up where you left off.$\r$\n$\r$\nSetup installs ReDock for your Windows account, including the optional browser companion.$\r$\n$\r$\nChoose Next to continue."
+!define MUI_FINISHPAGE_TITLE "ReDock is ready"
+!define MUI_FINISHPAGE_TEXT "Open ReDock to capture your first workspace or return to an existing one."
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "Remove ReDock from this computer? Your saved workspaces stay on this device."
+!define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "ReDock installed"
 !define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "Your workspace is ready."
-!define MUI_UNINSTFILESPAGE_FINISHHEADER_TEXT "BeforeAfter removed"
+!define MUI_UNINSTFILESPAGE_FINISHHEADER_TEXT "ReDock removed"
 !define MUI_UNINSTFILESPAGE_FINISHHEADER_SUBTEXT "Uninstallation completed successfully."
 
-!macro BeforeAfterProgress
+!macro ReDockProgress
   Push $0
   Push $1
   FindWindow $0 "#32770" "" $HWNDPARENT
@@ -28,8 +28,8 @@
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  !insertmacro BeforeAfterProgress
+  !insertmacro ReDockProgress
 !macroend
 !macro NSIS_HOOK_PREUNINSTALL
-  !insertmacro BeforeAfterProgress
+  !insertmacro ReDockProgress
 !macroend

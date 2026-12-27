@@ -42,13 +42,37 @@ async function check() {
         LOCALAPPDATA: dir,
         WEBVIEW2_USER_DATA_FOLDER: profile,
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
-          "--remote-debugging-port="+(hosted?9355:0)+" --remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=" +
+          (hosted ? 9355 : 0) +
+          " --remote-debugging-address=127.0.0.1",
       },
     });
     const file = path.join(profile, "EBWebView", "DevToolsActivePort");
-    for (let n = 0; n < 80 && !fs.existsSync(file); n++) await wait(250);
-    const port = Number(fs.readFileSync(file, "utf8").split("\n")[0]);
-    browser = await chromium.connectOverCDP("http://127.0.0.1:" + port);
+    browser = undefined;
+    for (let i = 0; i < 100; i++) {
+      await wait(350);
+      if (app.exitCode !== null)
+        throw Error("Desktop exited before WebView startup: " + app.exitCode);
+      if (!hosted && !fs.existsSync(file)) continue;
+      const port = hosted
+        ? 9355
+        : Number(fs.readFileSync(file, "utf8").split("\n")[0]);
+      try {
+        const url = "http://127.0.0.1:" + port;
+        const response = await fetch(url + "/json/list");
+        if (!(await response.json()).some((tab) => tab.type === "page"))
+          continue;
+        browser = await chromium.connectOverCDP(url);
+        break;
+      } catch (err) {
+        if (i === 99) console.log(err.message);
+      }
+    }
+    if (!browser)
+      throw Error(
+        "WebView connection timed out. Profile entries: " +
+          fs.readdirSync(profile).join(","),
+      );
     const context = browser.contexts()[0];
     page = context.pages()[0] || (await context.waitForEvent("page"));
     page.setDefaultTimeout(15000);

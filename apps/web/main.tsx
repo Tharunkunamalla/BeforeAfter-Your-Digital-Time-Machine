@@ -26,7 +26,7 @@ import "./style.css";
 const repo =
   "https://github.com/Tharunkunamalla/ReDock";
 const download =
-  import.meta.env.VITE_DOWNLOAD_URL || repo + "/actions/workflows/windows.yml";
+  import.meta.env.VITE_DOWNLOAD_URL || repo + "/releases/latest/download/ReDock-setup.exe";
 const features = [
   [
     History,
@@ -69,7 +69,7 @@ const faq = [
   ],
   [
     "How do I install it?",
-    "Open a successful Windows build on GitHub and download ReDock-Windows while signed in. Extract the archive and run the unsigned x64 setup installer. The extension has a separate setup guide in the repository.",
+    "Choose Download for Windows to get the latest x64 installer directly. No GitHub account is needed. The preview is unsigned, so Windows may show an unknown publisher warning. The browser extension has a separate setup guide in the repository.",
   ],
 ];
 function Brand() {
@@ -173,7 +173,7 @@ function Landing() {
           <button aria-label="Change theme" onClick={() => theme(!dark)}>
             {dark ? <Sun /> : <Moon />}
           </button>
-          <a href="#download" className="navcta">
+          <a href={download} className="navcta">
             Download <ArrowDown />
           </a>
         </div>
@@ -306,7 +306,7 @@ function Landing() {
           Lose nothing.
         </h2>
         <Windows />
-        <small>Windows x64 · Unsigned preview · GitHub Actions</small>
+        <small>Windows x64 · Unsigned preview · Direct download</small>
       </section>
       <footer className="wrap site-footer">
         <div className="footer-credit">
@@ -321,7 +321,7 @@ function Landing() {
           <a href="#demo">How it works</a>
           <a href="#timeline">Time Machine</a>
           <a href="#features">Features</a>
-          <a href="#download">Download</a>
+          <a href={download}>Download</a>
         </div>
         <div className="footer-links">
           <h3>Community</h3>

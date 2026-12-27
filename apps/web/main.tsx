@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
+  ArrowUp,
+  GitPullRequest,
   ArrowDown,
   Sun,
   Moon,
@@ -308,11 +310,34 @@ function Landing() {
         <Windows />
         <small>Windows x64 · Unsigned preview · GitHub Actions</small>
       </section>
-      <footer className="wrap">
-        <Brand />
-        <a href={repo}>
-          GitHub <ArrowUpRight />
-        </a>
+      <footer className="wrap site-footer">
+        <div className="footer-credit">
+          <Brand />
+          <div>Designed and built by{" "}
+            <a href="https://github.com/Tharunkunamalla">Tharun Kunamalla</a>
+          </div>
+          <a className="contribute" href={repo + "/issues"}>
+            <GitPullRequest /> Open to contributions <ArrowUpRight />
+          </a>
+        </div>
+        <div className="footer-links">
+          <h3>Product</h3>
+          <a href="#demo">How it works</a>
+          <a href="#timeline">Time Machine</a>
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
+        </div>
+        <div className="footer-links">
+          <h3>Community</h3>
+          <a href={repo}>GitHub <ArrowUpRight /></a>
+          <a href={repo + "#readme"}>Documentation <ArrowUpRight /></a>
+          <a href={repo + "/issues/new"}>Report an issue <ArrowUpRight /></a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div className="footer-base">
+          <span>© {new Date().getFullYear()} Tharun Kunamalla</span>
+          <a href="#">Back to top <ArrowUp /></a>
+        </div>
       </footer>
     </div>
   );

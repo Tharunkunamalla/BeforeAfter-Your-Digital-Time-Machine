@@ -1,19 +1,93 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { defaults, type Prefs } from "../../packages/model";
 import { use, save, configure, refresh, call, action, warn } from "./store";
 import { Modal } from "./dialogs";
 import logo from "../../logo.svg";
 function Connect() {
-  const n = use((s) => s.connected);
+  const n = use((s) => s.connected),
+    [available, detect] = useState<string[]>(),
+    [folder, show] = useState(""),
+    [busy, working] = useState(false);
+  useEffect(() => {
+    call<string[]>("browsers").then(detect).catch(warn);
+  }, []);
+  useEffect(() => {
+    if (!folder || n) return;
+    const timer = setInterval(() => {
+      if (!use.getState().scanning) refresh().catch(warn);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [folder, n]);
+  async function connect(browser: string) {
+    working(true);
+    try {
+      const path = await call<string>("connect", browser);
+      show(path);
+      await refresh();
+    } finally {
+      working(false);
+    }
+  }
   return (
-    <section>
-      <h3>Chromium bridge · {n ? n + " connected" : "Offline"}</h3>
+    <section className="browser-connect">
+      <h3>Browser tabs · {n ? n + " connected" : "Not connected"}</h3>
       <p>
-        Load the unpacked extension in Chrome, Edge or Brave. Run
-        scripts/bridge.ps1 with its ID, then reconnect in the popup. The bridge
-        periodically caches eligible tab URLs and titles on this PC.
+        Bring back tabs, pinned sites and groups. Eligible addresses are cached
+        on this computer. Private tabs stay out.
       </p>
-      <button onClick={() => refresh().then(() => warn("Connection checked"))}>
+      <div className="row">
+        {available?.map((name) => (
+          <button
+            className="primary"
+            disabled={busy}
+            key={name}
+            onClick={() => connect(name)}
+          >
+            Connect {name}
+          </button>
+        ))}
+      </div>
+      {available?.length === 0 && (
+        <small>
+          No supported browser detected in standard install folders. Install
+          Chrome, Edge or Brave.
+        </small>
+      )}
+      {folder && !n && (
+        <div className="guide">
+          <b>Finish once in your browser</b>
+          <p>
+            Open Extensions → Manage extensions. Turn on Developer mode, choose
+            Load unpacked and select the folder below. If already installed,
+            reload BeforeAfter.
+          </p>
+          <input
+            aria-label="Extension folder"
+            readOnly
+            value={folder}
+            onFocus={(e) => e.target.select()}
+          />
+          <button
+            onClick={async () => {
+              await navigator.clipboard.writeText(folder);
+              warn("Folder path copied");
+            }}
+          >
+            Copy folder path
+          </button>
+          <small>Waiting for the browser…</small>
+        </div>
+      )}
+      <button
+        onClick={async () => {
+          await refresh();
+          warn(
+            use.getState().connected
+              ? "Browser connected"
+              : "Waiting for the extension",
+          );
+        }}
+      >
         Test connection
       </button>
     </section>
@@ -86,7 +160,7 @@ export function Welcome() {
           {step === 4
             ? "Review workspace"
             : step === 2
-              ? "Continue without testing"
+              ? "Continue"
               : "Continue"}
         </button>
       </footer>
@@ -94,7 +168,7 @@ export function Welcome() {
   );
 }
 export function Settings() {
-  const { prefs, items, size } = use(),
+  const { prefs, items, size, conflicts } = use(),
     [p, change] = useState(prefs);
   const patch = (v: Partial<Prefs>) => change({ ...p, ...v });
   const checks = {
@@ -130,6 +204,9 @@ export function Settings() {
       (p.minutes > 0 && p.minutes < 1)
     )
       return warn("Check snapshot limits");
+    const keys = p.shortcuts.filter(Boolean);
+    if (new Set(keys).size !== keys.length)
+      return warn("Choose a different shortcut for each action");
     await save({ prefs: p });
     warn("Preferences saved");
     await configure(p);
@@ -150,7 +227,11 @@ export function Settings() {
           Theme
           <select
             value={p.theme}
-            onChange={(e) => patch({ theme: e.target.value })}
+            onChange={(e) => {
+              const theme = e.target.value;
+              patch({ theme });
+              void save({ prefs: { ...use.getState().prefs, theme } });
+            }}
           >
             {["dark", "light", "system"].map((x) => (
               <option key={x}>{x}</option>
@@ -201,7 +282,10 @@ export function Settings() {
       </section>
       <section>
         <h3>Shortcuts</h3>
-        <small>Clear a shortcut to disable it.</small>
+        <small>
+          Press a shortcut in a field to record it. Backspace disables it. Save
+          changes to register.
+        </small>
         {[
           "Capture",
           "Last workspace",
@@ -212,6 +296,34 @@ export function Settings() {
           <label key={x}>
             {x}
             <input
+              aria-label={x + " shortcut"}
+              placeholder="Disabled"
+              onKeyDown={(e) => {
+                if (e.key === "Tab") return;
+                e.preventDefault();
+                const clear = ["Backspace", "Delete"].includes(e.key);
+                if (
+                  !clear &&
+                  (!(e.altKey || e.ctrlKey) ||
+                    !/^([A-Z]|[0-9]|Space|F([1-9]|1[0-2]))$/.test(
+                      e.code.replace(/^(Key|Digit)/, ""),
+                    ))
+                )
+                  return;
+                const value = clear
+                  ? ""
+                  : [
+                      e.ctrlKey && "Ctrl",
+                      e.altKey && "Alt",
+                      e.shiftKey && "Shift",
+                      e.code.replace(/^(Key|Digit)/, ""),
+                    ]
+                      .filter(Boolean)
+                      .join("+");
+                patch({
+                  shortcuts: p.shortcuts.map((v, j) => (i === j ? value : v)),
+                });
+              }}
               value={p.shortcuts[i]}
               onChange={(e) =>
                 patch({
@@ -223,13 +335,19 @@ export function Settings() {
             />
           </label>
         ))}
+        {conflicts.length > 0 && (
+          <p className="accent" role="alert">
+            Already in use or unavailable · {conflicts.join(", ")}. Choose
+            another combination.
+          </p>
+        )}
         <button onClick={() => patch({ shortcuts: defaults.shortcuts })}>
           Reset shortcuts
         </button>
       </section>
       <Connect />
       <section>
-        <h3>BeforeAfter · 0.1.0</h3>
+        <h3>BeforeAfter · 0.2.0</h3>
         <p>Local SQLite library · {(size / 1048576).toFixed(2)} MB</p>
         <button
           onClick={async () => {

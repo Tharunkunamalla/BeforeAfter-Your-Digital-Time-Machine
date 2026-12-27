@@ -1,4 +1,4 @@
-param([string]$Installer="$PSScriptRoot\..\apps\desktop\src-tauri\target\release\bundle\nsis\BeforeAfter_0.2.0_x64-setup.exe")
+param([string]$Installer="$PSScriptRoot\..\apps\desktop\src-tauri\target\release\bundle\nsis\BeforeAfter_0.2.1_x64-setup.exe")
 $ErrorActionPreference='Stop'
 $source=(Resolve-Path -LiteralPath $Installer).Path
 if ([IO.Path]::GetExtension($source) -ne '.exe') {throw 'Expected an NSIS installer'}

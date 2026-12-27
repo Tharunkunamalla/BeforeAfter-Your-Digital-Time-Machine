@@ -1,9 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod capture;
+mod icons;
+mod library;
 mod restore;
 mod storage;
-mod library;
-mod icons;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use storage::*;
@@ -205,7 +205,9 @@ async fn native(op: String, args: Value) -> Result<Value> {
 }
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| action(app, "Home")))
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            action(app, "Home")
+        }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![native, configure, display])
         .setup(|app| {

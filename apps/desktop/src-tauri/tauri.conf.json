@@ -1,6 +1,6 @@
 {
   "productName": "BeforeAfter",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "dev.beforeafter.desktop",
   "mainBinaryName": "beforeafter",
   "build": {
@@ -37,6 +37,7 @@
   },
   "bundle": {
     "active": true,
+    "copyright": "© Tharun Kunamalla",
     "targets": [
       "nsis",
       "msi"
@@ -47,8 +48,15 @@
     ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "branding/header.bmp",
+        "uninstallerHeaderImage": "branding/header.bmp",
+        "sidebarImage": "branding/sidebar.bmp",
+        "installerHooks": "branding/wizard.nsh"
       }
     }
   }
 }
+

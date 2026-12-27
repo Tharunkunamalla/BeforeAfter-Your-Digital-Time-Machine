@@ -44,6 +44,14 @@ The extension is unpublished. Users must approve loading it in each browser prof
 
 In the switcher, type a name, tag, collection or resource. Use arrows and Enter, Tab for favorites, Escape to hide. In Settings, focus a shortcut field and press a new combination, or press Backspace to disable one. Select Save changes. If Windows reports a conflict, choose another combination. Theme changes take effect immediately.
 
+If several shortcuts are unavailable, quit any older copy from the system tray and select **Retry saved shortcuts**. **Suggest alternatives** fills in new combinations for conflicting keys only. Review them and choose **Save changes** to check availability with Windows.
+
+### Notifications and sounds
+
+Quick Snapshot saves in the background, even when ReDock is in the tray. Manual saves and restore results show a short desktop notification with resource counts or a warning. Automatic history stays silent. Capture and Restore open a review screen before you commit changes.
+
+In **Settings → Notifications and sounds**, choose desktop notifications and confirmation sounds independently. **Test feedback** previews the current choices. Select **Save changes** to keep them.
+
 ## Contributing
 
 You can help by reporting a bug, improving documentation, testing a Windows build or submitting a fix. The [contributor guide](CONTRIBUTING.md) maps the codebase, explains how to run the website without the Windows toolchain and lists the checks for a pull request.

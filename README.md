@@ -1,22 +1,24 @@
-# BeforeAfter
+# ReDock
 
 **Leave everything. Lose nothing.**
 
-[Try the interactive demo](https://beforeafter-app.pages.dev/) · [Contributor guide](CONTRIBUTING.md) · [Browse issues](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/issues)
+[Try the interactive demo](https://redock-app.pages.dev/) · [Contributor guide](CONTRIBUTING.md) · [Browse issues](https://github.com/Tharunkunamalla/ReDock/issues)
 
-BeforeAfter is a Windows workspace manager and a separate interactive React website. Save a set of supported resources, return to a previous layout or open selected items. Save edits in the original apps before switching. BeforeAfter cannot recover process memory, unsaved documents, login state, playback or running commands.
+ReDock is a Windows workspace manager and a separate interactive React website. Save a set of supported resources, return to a previous layout or open selected items. Save edits in the original apps before switching. ReDock cannot recover process memory, unsaved documents, login state, playback or running commands.
 
 ## Install the Windows preview
 
-1. Sign in to GitHub and open [Windows builds](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/actions/workflows/windows.yml). Select a successful run and download **BeforeAfter-Windows**. Build artifacts expire.
-2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `BeforeAfter_0.2.1_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
-3. Open BeforeAfter. Choose a capture interval or keep automatic snapshots disabled. Capture a workspace and review individual items. Use Add to attach known document paths or a VS Code folder.
+Upgrading from BeforeAfter? Quit the previous app first. ReDock uses your existing local library if there is no new ReDock library yet. For browser capture, reconnect the browser and load the updated extension.
+
+1. Sign in to GitHub and open [Windows builds](https://github.com/Tharunkunamalla/ReDock/actions/workflows/windows.yml). Select a successful run and download **ReDock-Windows**. Build artifacts expire.
+2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `ReDock_0.2.1_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
+3. Open ReDock. Choose a capture interval or keep automatic snapshots disabled. Capture a workspace and review individual items. Use Add to attach known document paths or a VS Code folder.
 4. Restore in Merge mode to keep your work open. Switch takes a snapshot and minimizes other windows. Selective starts with an empty selection. Requests to open files and browser URLs may be unverified. See the report before retrying.
 5. Closing to the tray is enabled by default. Use Quit in the tray menu before upgrading or uninstalling. Windows WebView2 Runtime is required.
 
 ### Setup and removal
 
-Use the 0.2.1 setup executable for the BeforeAfter-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
+Use the 0.2.1 setup executable for the ReDock-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
 
 The NSIS artwork lives in `apps/desktop/src-tauri/branding`. Regenerate the two bitmap assets on Windows with `./scripts/installer-art.ps1` after refreshing the application icons. The Windows integration workflow drives setup and removal in a disposable hosted VM and saves screenshots in the `wizard-review` artifact.
 
@@ -24,11 +26,11 @@ The NSIS artwork lives in `apps/desktop/src-tauri/branding`. Regenerate the two 
 
 The Windows preview bundles the extension and its local host. No terminal or ID entry is needed.
 
-1. In onboarding or Settings, choose **Connect Chrome**, **Connect Edge** or **Connect Brave**. BeforeAfter detects standard installations and registers the local host under your Windows account for the selected browser.
-2. The first time, open the browser’s extension manager. Enable Developer mode, select **Load unpacked** and choose the **BrowserExtension** directory shown in BeforeAfter. Use **Copy folder path** to paste the location in the folder picker. If an earlier preview was loaded from a ZIP, remove that older extension and load this bundled one.
+1. In onboarding or Settings, choose **Connect Chrome**, **Connect Edge** or **Connect Brave**. ReDock detects standard installations and registers the local host under your Windows account for the selected browser.
+2. The first time, open the browser’s extension manager. Enable Developer mode, select **Load unpacked** and choose the **BrowserExtension** directory shown in ReDock. Use **Copy folder path** to paste the location in the folder picker. If an earlier preview was loaded from a ZIP, remove that older extension and load this bundled one.
 3. Wait for the connected count or choose **Test connection**. In the extension popup, choose the current window, all windows or selected tabs. Popup saves are queued until the desktop refreshes. Settings → Browser tabs controls whether tabs are included.
 
-The extension is unpublished. Users must approve loading it in each browser profile. Use the extension manager to remove it before uninstalling the desktop app. The per-user bridge files remain under `%LOCALAPPDATA%\\BeforeAfter\\Bridge`. Developers can remove that registration with `scripts/bridge.ps1 -ExtensionId jjicpimohbjhjdpjjgdcjhcgjkjkomkl -Remove` after closing connected browsers. The desktop library is separate.
+The extension is unpublished. Users must approve loading it in each browser profile. Use the extension manager to remove it before uninstalling the desktop app. The per-user bridge files remain under `%LOCALAPPDATA%\\ReDock\\Bridge`. Developers can remove that registration with `scripts/bridge.ps1 -ExtensionId jjicpimohbjhjdpjjgdcjhcgjkjkomkl -Remove` after closing connected browsers. The desktop library is separate.
 
 ## Keyboard
 
@@ -62,14 +64,14 @@ npm run desktop -- dev
 npm test
 npm run build
 cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
-cargo build --release --bin beforeafter-host --manifest-path apps/desktop/src-tauri/Cargo.toml
+cargo build --release --bin redock-host --manifest-path apps/desktop/src-tauri/Cargo.toml
 node scripts/check-host.mjs
 npm run desktop -- build --config src-tauri/browser.conf.json
 ```
 
 For a clean hosted build run the manual Windows workflow. The extension and static website are under their respective dist directories. The Rust target directory contains the Windows host and bundle paths above. To regenerate icons use `npm run desktop -- icon ../../logo.svg`.
 
-The optional Windows smoke test requires playwright-core on the Node module path and .NET Framework 4.x. Run `node scripts/windows-smoke.cjs` in an isolated test session with BeforeAfter closed. It uses a temporary local library, a fixture window and a temporary WebView2 debugging port on loopback. It registers the default shortcuts while running. It leaves test files under the system temporary folder.
+The optional Windows smoke test requires playwright-core on the Node module path and .NET Framework 4.x. Run `node scripts/windows-smoke.cjs` in an isolated test session with ReDock closed. It uses a temporary local library, a fixture window and a temporary WebView2 debugging port on loopback. It registers the default shortcuts while running. It leaves test files under the system temporary folder.
 
 ## Website and sharing
 
@@ -79,7 +81,7 @@ To make share links accessible to others, set the deployed website URL in deskto
 
 ## Data and limitations
 
-- SQLite at `%LOCALAPPDATA%\BeforeAfter\library.db` uses WAL and current-user DPAPI for record payloads. Record IDs, sizes and access patterns remain visible. Processes with access to the same account can read the data. This is not protection from a compromised account.
+- SQLite at `%LOCALAPPDATA%\ReDock\library.db` uses WAL and current-user DPAPI for record payloads. Record IDs, sizes and access patterns remain visible. Processes with access to the same account can read the data. This is not protection from a compromised account.
 - The browser host keeps the latest filtered tab set locally. Private tabs, internal schemes, credentials in URL authority, fragments and common sensitive query names are excluded. Domain exclusions apply to new captures. Arbitrary URLs and labels may still contain private information. Disable the extension before erasing the library. Shared exports omit local paths, query strings, fragments and window titles. Shared files and links are readable by anyone who receives them.
 - Explorer uses Shell COM through built-in Windows PowerShell. Only a resolvable filesystem view per window is available. Terminal directories and projects are manual. Application icons are best effort. Desktop previews use rectangles, never screenshots.
 - Reuse relies on executable or folder path and browser profile. Single-instance apps, elevated windows, multiple browser windows and changes to displays can affect results. Position and state requests are best effort. A detected window does not verify its internal contents.
@@ -90,7 +92,7 @@ To make share links accessible to others, set the deployed website URL in deskto
 Key files and folders for contributors
 
 ```text
-BeforeAfter/
+ReDock/
 ├── .github/workflows/
 │   ├── windows.yml           # Build Windows installers
 │   └── verify.yml            # Test setup, removal and browser integration
@@ -135,4 +137,4 @@ BeforeAfter/
 
 ## License
 
-BeforeAfter is available under the [MIT License](LICENSE).
+ReDock is available under the [MIT License](LICENSE).

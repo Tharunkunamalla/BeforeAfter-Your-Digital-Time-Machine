@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -159,22 +159,8 @@ function Landing() {
   const [dark, theme] = useState(false),
     [mode, change] = useState(0),
     [index, expand] = useState(0);
-  useEffect(() => {
-    const cursor = document.querySelector<HTMLElement>(".cursor")!;
-    function move(e: PointerEvent) {
-      cursor.style.transform =
-        "translate(" + (e.clientX - 13) + "px," + (e.clientY - 13) + "px)";
-      cursor.classList.toggle(
-        "wide",
-        !!(e.target as Element).closest("a,button,summary,[role=button]"),
-      );
-    }
-    window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
-  }, []);
   return (
     <div className={dark ? "site dark" : "site"}>
-      <div className="cursor" />
       <nav>
         <Brand />
         <div className="links">

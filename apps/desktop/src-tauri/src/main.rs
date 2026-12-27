@@ -25,7 +25,6 @@ fn action(app:&AppHandle,id:&str){
  let _=w.emit("action",id);
  }
 }
-}
 #[tauri::command]
 fn configure(app:AppHandle,shortcuts:Vec<String>,tray:bool)->Vec<String>{
  TRAY.store(tray,Ordering::Relaxed);

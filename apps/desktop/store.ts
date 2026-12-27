@@ -17,6 +17,7 @@ export const call = <T = any>(op: string, args: unknown = null) =>
 export const display = (mode: string) => invoke("display", { mode });
 type Result = { item: Resource; text: string; failed: boolean };
 type State = Library & {
+  icons: Record<string, string>;
   live: Resource[];
   connected: number;
   size: number;
@@ -35,6 +36,7 @@ export const use = store<State>(() => ({
   items: [],
   prefs: defaults,
   collections: [],
+  icons: {},
   live: [],
   connected: 0,
   size: 0,
@@ -73,12 +75,13 @@ export async function init() {
   try {
     const data = await call<Library>("load");
     set({ ...data, prefs: { ...defaults, ...data?.prefs }, ready: true });
+    await display("home");
     await configure(get().prefs);
     await refresh();
   } catch (e) {
     warn(e);
   } finally {
-    await display("home");
+    if (!get().ready) await display("home");
   }
 }
 type Profile = {
@@ -158,6 +161,33 @@ export function refresh() {
             });
         }
       set({ live });
+      const paths = [
+        ...new Set(
+          [
+            ...live,
+            ...get()
+              .items.slice(0, 6)
+              .flatMap((s) => s.items),
+          ]
+            .filter(
+              (x) =>
+                ["Terminal", "App"].includes(x.kind) &&
+                !(x.path in get().icons),
+            )
+            .map((x) => x.path),
+        ),
+      ].slice(0, 32);
+      if (paths.length) {
+        set({
+          icons: {
+            ...get().icons,
+            ...Object.fromEntries(paths.map((p) => [p, ""])),
+          },
+        });
+        void call<Record<string, string>>("icons", paths)
+          .then((icons) => set({ icons: { ...get().icons, ...icons } }))
+          .catch(() => {});
+      }
       return live;
     })
     .finally(() => {

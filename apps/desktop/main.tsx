@@ -44,7 +44,7 @@ import { Dialogs, importFile } from "./dialogs";
 import { Card, Timeline, Gallery, Collections, Preview } from "./library";
 import { Welcome, Settings } from "./settings";
 import logo from "../../logo.svg";
-import "@fontsource-variable/inter/latin.css";
+import "@fontsource-variable/inter/index.css";
 import "./style.css";
 const nav = {
   Home,

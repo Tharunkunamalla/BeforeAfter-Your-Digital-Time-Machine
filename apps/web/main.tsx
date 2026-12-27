@@ -325,9 +325,7 @@ function Landing() {
       <footer className="wrap site-footer">
         <div className="footer-credit">
           <Brand />
-          <div>Designed and built by{" "}
-            <a href="https://github.com/Tharunkunamalla">Tharun Kunamalla</a>
-          </div>
+          <div>Your digital time machine</div>
           <a className="contribute" href={repo + "/issues"}>
             <GitPullRequest /> Open to contributions <ArrowUpRight />
           </a>
@@ -347,7 +345,7 @@ function Landing() {
           <a href="#faq">FAQ</a>
         </div>
         <div className="footer-base">
-          <span>© {new Date().getFullYear()} Tharun Kunamalla</span>
+          <span>© {new Date().getFullYear()} BeforeAfter</span>
           <a href="#">Back to top <ArrowUp /></a>
         </div>
       </footer>

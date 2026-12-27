@@ -2,6 +2,8 @@
 
 **Leave everything. Lose nothing.**
 
+[Try the interactive demo](https://beforeafter-app.pages.dev/) · [Contributor guide](CONTRIBUTING.md) · [Browse issues](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/issues)
+
 BeforeAfter is a Windows workspace manager and a separate interactive React website. Save a set of supported resources, return to a previous layout or open selected items. Save edits in the original apps before switching. BeforeAfter cannot recover process memory, unsaved documents, login state, playback or running commands.
 
 ## Install the Windows preview
@@ -39,6 +41,10 @@ The extension is unpublished. Users must approve loading it in each browser prof
 | Ctrl + Alt + Q | Quick snapshot |
 
 In the switcher, type a name, tag, collection or resource. Use arrows and Enter, Tab for favorites, Escape to hide. In Settings, focus a shortcut field and press a new combination, or press Backspace to disable one. Select Save changes. If Windows reports a conflict, choose another combination. Theme changes take effect immediately.
+
+## Contributing
+
+You can help by reporting a bug, improving documentation, testing a Windows build or submitting a fix. The [contributor guide](CONTRIBUTING.md) maps the codebase, explains how to run the website without the Windows toolchain and lists the checks for a pull request.
 
 ## Development
 

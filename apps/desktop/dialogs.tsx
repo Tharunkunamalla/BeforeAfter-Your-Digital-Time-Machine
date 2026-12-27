@@ -18,6 +18,8 @@ import {
   get,
   call,
   update,
+  feedback,
+  summary,
   restore,
   spaces,
   cancel,
@@ -199,7 +201,16 @@ function Editor({ space }: { space: Space }) {
       time: s.snapshot ? s.time : Date.now(),
       favorite: s.auto ? true : s.favorite,
     };
-    await update(row);
+    try {
+      await update(row);
+    } catch (error) {
+      feedback("Save failed", "Check your local storage and retry", true);
+      return warn(error);
+    }
+    feedback(
+      s.snapshot ? "Snapshot updated" : "Workspace saved",
+      summary(row.items),
+    );
     set({ draft: undefined });
     if (target) {
       const next = spaces().find((x) => x.id === target);
@@ -226,7 +237,8 @@ function Editor({ space }: { space: Space }) {
         <label>
           <input
             type="checkbox"
-            checked={!!s.auto || !!s.favorite} disabled={!!s.auto}
+            checked={!!s.auto || !!s.favorite}
+            disabled={!!s.auto}
             onChange={(e) => patch({ favorite: e.target.checked })}
           />{" "}
           {s.snapshot ? "Pin" : "Favorite"}

@@ -226,7 +226,7 @@ function Editor({ space }: { space: Space }) {
         <label>
           <input
             type="checkbox"
-            checked={!!s.favorite}
+            checked={!!s.auto || !!s.favorite} disabled={!!s.auto}
             onChange={(e) => patch({ favorite: e.target.checked })}
           />{" "}
           {s.snapshot ? "Pin" : "Favorite"}

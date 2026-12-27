@@ -44,13 +44,11 @@ jobs:
             apps/extension/dist
             apps/web/dist
             scripts
-
-
-      - name: Verify packaged app and Chromium bridge on disposable runner
-        timeout-minutes: 6
-        env:
-          BA_BROWSER_TEST: "1"
-        run: |
-          npm install --no-save --package-lock=false playwright-core@1.56.1
-          npx playwright-core install chromium
-          node scripts/windows-smoke.cjs
+  verify:
+    needs: build
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/verify.yml
+    with:
+      build: ${{ format('{0}', github.run_id) }}

@@ -7,11 +7,11 @@ const path = require("node:path");
 const { tmpdir } = require("node:os");
 const { setTimeout: wait } = require("node:timers/promises");
 const assert = require("node:assert/strict");
-const dir = fs.mkdtempSync(path.join(tmpdir(), "BeforeAfter-smoke-"));
-const fixture = path.join(dir, "BeforeAfterFixture.exe");
+const dir = fs.mkdtempSync(path.join(tmpdir(), "ReDock-smoke-"));
+const fixture = path.join(dir, "ReDockFixture.exe");
 const stop = path.join(dir, "close-fixture");
 const exe = path.resolve(
-  process.argv[2] || "apps/desktop/src-tauri/target/release/beforeafter.exe",
+  process.argv[2] || "apps/desktop/src-tauri/target/release/redock.exe",
 );
 const launch = { cwd: dir, windowsHide: true, stdio: "ignore" };
 execFileSync(
@@ -23,7 +23,7 @@ execFileSync(
     "/nologo",
     "/target:winexe",
     "/out:" + fixture,
-    path.resolve(__dirname, "../tests/BeforeAfterFixture.cs"),
+    path.resolve(__dirname, "../tests/ReDockFixture.cs"),
   ],
   { windowsHide: true },
 );
@@ -102,7 +102,7 @@ async function check() {
     await button("Capture workspace").first().click();
     await button("None").click();
     await page
-      .getByLabel("Include BeforeAfterFixture", { exact: true })
+      .getByLabel("Include ReDockFixture", { exact: true })
       .check();
     await page
       .getByPlaceholder("Name", { exact: true })

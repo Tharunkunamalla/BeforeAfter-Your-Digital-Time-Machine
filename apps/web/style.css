@@ -700,8 +700,8 @@ details p {
   line-height: 1.04;
   margin-bottom: 12px;
 }
-#download .cta {
-  animation: bob 4s infinite;
+#download .cta:hover {
+  transform: none;
 }
 #download small {
   color: #b9b6be;

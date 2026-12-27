@@ -287,8 +287,20 @@ function Landing() {
           ))}
         </div>
       </section>
+      <section className="wrap purpose" id="purpose">
+        <div>
+          <h4>03 / Why BeforeAfter</h4>
+          <h2>Make room for<br />what’s next.</h2>
+          <p>When class starts in five minutes, tracking down every project tab later is the last thing you want to think about. We built BeforeAfter so you can switch tasks without rebuilding your desktop each time.</p>
+        </div>
+        <ol>
+          <li><History /><div><b>Save the project</b><p>Capture your open apps and folders, attach files, and include browser tabs with the extension.</p></div></li>
+          <li><Layers /><div><b>Switch to class</b><p>Open your study workspace. Switch mode saves a snapshot first and minimizes unrelated windows.</p></div></li>
+          <li><Command /><div><b>Return after class</b><p>Use Ctrl + Alt + Space to find your project and reopen supported resources. Save unfinished edits in their apps first.</p></div></li>
+        </ol>
+      </section>
       <section className="wrap faq" id="faq">
-        <h4>03 / FAQ</h4>
+        <h4>04 / FAQ</h4>
         <h2>Good to know.</h2>
         {faq.map(([q, a]) => (
           <details key={q}>

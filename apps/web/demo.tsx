@@ -294,7 +294,7 @@ function Scene({
       {alternative ? <div className="landscape"/> : <Waves />}
       <div className="menubar">
         <img src={logo} alt="" />
-        BeforeAfter <span>{modes[mode]} workspace</span>
+        ReDock <span>{modes[mode]} workspace</span>
         <Wifi /> {["9:41 AM", "2:15 PM", "8:30 PM"][mode]}
       </div>
       {icons.map((Icon, n) => (

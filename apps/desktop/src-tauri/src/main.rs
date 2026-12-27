@@ -2,6 +2,7 @@
 mod capture;
 mod restore;
 mod storage;
+mod library;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use storage::*;
@@ -35,7 +36,7 @@ fn action(app: &AppHandle, id: &str) {
     }
 }
 #[tauri::command]
-fn configure(app: AppHandle, shortcuts: Vec<String>, tray: bool) -> Vec<String> {
+async fn configure(app: AppHandle, shortcuts: Vec<String>, tray: bool) -> Vec<String> {
     TRAY.store(tray, Ordering::Relaxed);
     let manager = app.global_shortcut();
     let _ = manager.unregister_all();
@@ -59,7 +60,7 @@ fn configure(app: AppHandle, shortcuts: Vec<String>, tray: bool) -> Vec<String> 
     failures
 }
 #[tauri::command]
-fn display(app: AppHandle, mode: String) {
+async fn display(app: AppHandle, mode: String) {
     match mode.as_str() {
         "hide" => {
             let _ = app.get_webview_window("main").unwrap().hide();
@@ -127,9 +128,9 @@ fn run(op: &str, args: Value) -> Result<Value> {
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
         .map_err(|e| e.to_string())?;
     let result = match op {
-        "load" => get(&tx, "library")?,
+        "load" => library::load(&tx)?,
         "save" => {
-            put(&tx, "library", &args["data"])?;
+            library::save(&tx, &args["data"])?;
             if let Some(keys) = args["consumed"].as_array() {
                 for k in keys {
                     let key = k
@@ -202,6 +203,7 @@ async fn native(op: String, args: Value) -> Result<Value> {
 }
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| action(app, "Home")))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![native, configure, display])
         .setup(|app| {

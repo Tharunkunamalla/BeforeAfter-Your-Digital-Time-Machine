@@ -74,7 +74,12 @@ export async function configure(p: Prefs) {
 export async function init() {
   try {
     const data = await call<Library>("load");
-    set({ ...data, prefs: { ...defaults, ...data?.prefs }, ready: true });
+    set({
+      items: data?.items ?? [],
+      collections: data?.collections ?? [],
+      prefs: { ...defaults, ...data?.prefs },
+      ready: true,
+    });
     await display("home");
     await configure(get().prefs);
     await refresh();

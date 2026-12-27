@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod capture;
+mod bridge;
 mod icons;
 mod library;
 mod restore;
@@ -33,7 +34,7 @@ fn action(app: &AppHandle, id: &str) {
             let _ = w.unminimize();
             let _ = w.set_focus();
         }
-        let _ = w.emit("action", id);
+        let _ = app.emit("action", id);
     }
 }
 #[tauri::command]
@@ -48,9 +49,10 @@ async fn configure(app: AppHandle, shortcuts: Vec<String>, tray: bool) -> Vec<St
     {
         if !key.is_empty()
             && manager
-                .on_shortcut(key.as_str(), move |app, _, event| {
+                .on_shortcut(key.replace("Ctrl+", "Control+").as_str(), move |app, _, event| {
                     if event.state() == ShortcutState::Pressed {
-                        action(app, id)
+                        let handle = app.clone();
+                        tauri::async_runtime::spawn_blocking(move || action(&handle, id));
                     }
                 })
                 .is_err()
@@ -73,6 +75,8 @@ async fn display(app: AppHandle, mode: String) {
 }
 fn run(op: &str, args: Value) -> Result<Value> {
     match op {
+        "browsers" => return Ok(bridge::installed()),
+        "connect" => return bridge::connect(args.as_str().unwrap_or("")),
         "icons" => return icons::icons(args),
         "scan" => return capture::scan(args["folders"] != false).map(Value::Array),
         "restore" => {

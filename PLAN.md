@@ -1,4 +1,4 @@
-# BeforeAfter implementation plan
+# ReDock implementation plan
 1. Bootstrap React, Vite and Tauri. Keep a single typed workspace model. Persist local records transactionally with SQLite and protect payloads using current-user DPAPI. Verify CRUD and settings across restart.
 2. Enumerate visible Windows applications off the UI thread. Use Shell automation for folder paths. Save monitor-relative bounds. Validate local launch targets, reuse compatible windows, and distinguish dispatch from observed results. Test missing files and monitor loss.
 3. Connect Chromium via an origin-restricted native host. Capture only normal web tabs and filter secrets. Test disconnection, grouping and duplicate prevention.

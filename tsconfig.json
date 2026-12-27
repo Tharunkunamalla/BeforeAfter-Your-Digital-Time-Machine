@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","strict":true,"jsx":"react-jsx","skipLibCheck":true,"types":["chrome","node","vite/client"],"allowImportingTsExtensions":true},"include":["apps/**/*.tsx","apps/**/*.ts","packages","tests"],"exclude":["**/target","**/node_modules"]}

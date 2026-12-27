@@ -1,7 +1,7 @@
 # This drives interactive windows only on a disposable GitHub Windows runner.
 $ErrorActionPreference='Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted test VM required' }
-$root=Join-Path $env:LOCALAPPDATA BeforeAfter
+$root=Join-Path $env:LOCALAPPDATA ReDock
 if (Test-Path $root) { throw 'Expected a clean account' }
 $setup=Get-Item 'package/apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe'
 New-Item -ItemType Directory wizard-review | Out-Null
@@ -29,7 +29,7 @@ public class Wizard {
         EnumWindows((w,p)=>{
             var s=new StringBuilder(256);
             GetWindowText(w,s,256);
-            if(IsWindowVisible(w) && s.ToString().StartsWith("BeforeAfter") && GetDlgItem(w,1)!=IntPtr.Zero){result=w;return false;}
+            if(IsWindowVisible(w) && s.ToString().StartsWith("ReDock") && GetDlgItem(w,1)!=IntPtr.Zero){result=w;return false;}
             return true;
         },IntPtr.Zero);return result;
     }
@@ -67,7 +67,7 @@ function Get-WizardPage([string]$name) {
     $caption=[Wizard]::Text($button)
     if($caption -match 'Finish'){
         foreach($c in [Wizard]::Children($w)){
-            if([Wizard]::Text($c) -match 'Run BeforeAfter|Launch BeforeAfter|desktop shortcut'){
+            if([Wizard]::Text($c) -match 'Run ReDock|Launch ReDock|desktop shortcut'){
                 if ([Wizard]::SendMessage($c,240,0,0) -eq 1) { [void][Wizard]::SendMessage($c,245,0,0) }
             }
         }
@@ -92,7 +92,7 @@ if(!$exited){
   throw "Setup did not finish"
 }
 if($process.ExitCode -ne 0){throw "Setup failed with exit code $($process.ExitCode)"}
-foreach($file in 'beforeafter.exe','uninstall.exe','BrowserExtension\manifest.json','Bridge\beforeafter-host.exe'){
+foreach($file in 'redock.exe','uninstall.exe','BrowserExtension\manifest.json','Bridge\redock-host.exe'){
     if(!(Test-Path (Join-Path $root $file))){throw "Missing $file"}
 }
 foreach($path in $setup.FullName,"$root\uninstall.exe"){
@@ -107,7 +107,7 @@ Start-Process -FilePath "$root\uninstall.exe"
 [void](Get-WizardPage 'uninstall-confirm')
 [void](Get-WizardPage 'uninstall-complete')
 Start-Sleep -Seconds 3
-if((Test-Path "$root\beforeafter.exe") -or (Test-Path "$root\uninstall.exe")){throw 'Application files remain'}
+if((Test-Path "$root\redock.exe") -or (Test-Path "$root\uninstall.exe")){throw 'Application files remain'}
 if((Get-Content $marker) -ne 'preserve-me'){throw 'Library was modified'}
 Write-Host 'Installation, removal, and library preservation passed'
 

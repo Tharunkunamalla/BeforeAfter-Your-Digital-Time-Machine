@@ -59,7 +59,7 @@ function Connect() {
           <p>
             Open Extensions → Manage extensions. Turn on Developer mode, choose
             Load unpacked and select the folder below. If already installed,
-            reload BeforeAfter.
+            reload ReDock.
           </p>
           <input
             aria-label="Extension folder"
@@ -113,7 +113,7 @@ export function Welcome() {
       }
     >
       <div className="welcome">
-        <img src={logo} width="76" alt="BeforeAfter" />
+        <img src={logo} width="76" alt="ReDock" />
       </div>
       {
         [
@@ -347,7 +347,7 @@ export function Settings() {
       </section>
       <Connect />
       <section>
-        <h3>BeforeAfter · 0.2.1</h3>
+        <h3>ReDock · 0.2.1</h3>
         <p>Local SQLite library · {(size / 1048576).toFixed(2)} MB</p>
         <button
           onClick={async () => {

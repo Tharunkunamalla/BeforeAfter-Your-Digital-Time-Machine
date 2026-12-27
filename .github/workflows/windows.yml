@@ -1,0 +1,33 @@
+name: Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run desktop -- icon ../../logo.svg
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+          cache-on-failure: true
+      - run: cargo build --release --bins --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: npm test
+      - run: npm run build
+      - run: npm run desktop -- build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeforeAfter-Windows
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/*/*
+            apps/desktop/src-tauri/target/release/beforeafter-host.exe
+            apps/desktop/src-tauri/Cargo.lock
+            apps/extension/dist
+            apps/web/dist
+            scripts

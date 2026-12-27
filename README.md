@@ -7,10 +7,16 @@ BeforeAfter is a Windows workspace manager and a separate interactive React webs
 ## Install the Windows preview
 
 1. Sign in to GitHub and open [Windows builds](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/actions/workflows/windows.yml). Select a successful run and download **BeforeAfter-Windows**. Build artifacts expire.
-2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `BeforeAfter_0.2.0_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
+2. Extract the archive. Under `apps/desktop/src-tauri/target/release/bundle/nsis`, run `BeforeAfter_0.2.1_x64-setup.exe` for the current user. The MSI alternative is under `bundle/msi`. Use one installer. Both are unsigned. Verify the source and build before running.
 3. Open BeforeAfter. Choose a capture interval or keep automatic snapshots disabled. Capture a workspace and review individual items. Use Add to attach known document paths or a VS Code folder.
 4. Restore in Merge mode to keep your work open. Switch takes a snapshot and minimizes other windows. Selective starts with an empty selection. Requests to open files and browser URLs may be unverified. See the report before retrying.
 5. Closing to the tray is enabled by default. Use Quit in the tray menu before upgrading or uninstalling. Windows WebView2 Runtime is required.
+
+### Setup and removal
+
+Use the 0.2.1 setup executable for the BeforeAfter-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
+
+The NSIS artwork lives in `apps/desktop/src-tauri/branding`. Regenerate the two bitmap assets on Windows with `./scripts/installer-art.ps1` after refreshing the application icons. The Windows integration workflow drives setup and removal in a disposable hosted VM and saves screenshots in the `wizard-review` artifact.
 
 ## Connect a browser
 

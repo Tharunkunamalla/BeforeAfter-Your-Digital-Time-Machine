@@ -68,12 +68,12 @@ function Get-WizardPage([string]$name) {
     if($caption -match 'Finish'){
         foreach($c in [Wizard]::Children($w)){
             if([Wizard]::Text($c) -match 'Run BeforeAfter|Launch BeforeAfter|desktop shortcut'){
-                [void][Wizard]::SendMessage($c,241,0,0)
+                if ([Wizard]::SendMessage($c,240,0,0) -eq 1) { [void][Wizard]::SendMessage($c,245,0,0) }
             }
         }
     }
     if($caption -notmatch 'Next|Install|Finish|Close|OK'){throw "Unexpected wizard step $caption"}
-    [void][Wizard]::PostMessage($button,245,0,0)
+    [void][Wizard]::PostMessage($w,273,1,0)
     Start-Sleep -Milliseconds 750
     return $caption
 }
@@ -83,7 +83,15 @@ foreach($page in 1..6){
     $action=Get-WizardPage "setup-$page"
     if($action -match 'Finish|Close'){break}
 }
-if(!$process.WaitForExit(20000) -or $process.ExitCode){throw 'Installation failed'}
+$exited=$process.WaitForExit(10000)
+Write-Host "Setup exited=$exited, code=$($process.ExitCode)"
+if(!$exited){
+  $handle=[Wizard]::Find()
+  if($handle){Write-Host (([Wizard]::Children($handle)|ForEach-Object {[Wizard]::Text($_)}) -join " ")}
+  Get-Process | Where-Object MainWindowTitle | Select-Object Name,MainWindowTitle
+  throw "Setup did not finish"
+}
+if($process.ExitCode -ne 0){throw "Setup failed with exit code $($process.ExitCode)"}
 foreach($file in 'beforeafter.exe','uninstall.exe','BrowserExtension\manifest.json','Bridge\beforeafter-host.exe'){
     if(!(Test-Path (Join-Path $root $file))){throw "Missing $file"}
 }
@@ -102,3 +110,4 @@ Start-Sleep -Seconds 3
 if((Test-Path "$root\beforeafter.exe") -or (Test-Path "$root\uninstall.exe")){throw 'Application files remain'}
 if((Get-Content $marker) -ne 'preserve-me'){throw 'Library was modified'}
 Write-Host 'Installation, removal, and library preservation passed'
+

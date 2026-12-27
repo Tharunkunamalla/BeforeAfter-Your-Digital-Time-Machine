@@ -30,6 +30,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run desktop -- build
+      - run: ./scripts/package-site.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: BeforeAfter-Windows

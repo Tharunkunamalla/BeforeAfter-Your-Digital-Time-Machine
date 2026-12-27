@@ -35,6 +35,7 @@ jobs:
           path: |
             apps/desktop/src-tauri/target/release/bundle/*/*
             apps/desktop/src-tauri/target/release/beforeafter-host.exe
+            apps/desktop/src-tauri/target/release/beforeafter.exe
             apps/desktop/src-tauri/Cargo.lock
             apps/extension/dist
             apps/web/dist

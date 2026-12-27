@@ -16,6 +16,7 @@ jobs:
         with:
           workspaces: apps/desktop/src-tauri
           cache-on-failure: true
+      - run: New-Item -ItemType Directory -Force apps/desktop/dist
       - run: cargo build --release --bins --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: npm test

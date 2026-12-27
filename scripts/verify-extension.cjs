@@ -24,7 +24,13 @@ async function verify() {
   const registration = execFileSync("reg.exe", ["query", vendorKey, "/ve"], {
     encoding: "utf8",
   });
-  assert.ok(registration.includes(file));
+  const registeredPath = registration
+    .replace(/\0/g, "")
+    .split("REG_SZ")
+    .pop()
+    .trim();
+  console.log("Registered host manifest", registeredPath);
+  assert.deepEqual(JSON.parse(fs.readFileSync(registeredPath, "utf8")), host);
   console.log("Chrome native host registration passed");
   // Playwright's unbranded Chromium reads a separate registry subtree.
   execFileSync("reg.exe", [

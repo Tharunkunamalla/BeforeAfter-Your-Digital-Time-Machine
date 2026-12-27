@@ -25,6 +25,8 @@ import {
   X,
 } from "lucide-react";
 import logo from "../../logo.svg";
+import { study, gaming } from "./workspaces";
+import "./workspaces.css";
 gsap.registerPlugin(ScrollTrigger);
 export const modes = ["Coding", "Study", "Gaming"];
 const scenes = [
@@ -53,8 +55,10 @@ const scenes = [
     "Team roster",
   ],
 ];
-const icons = [Chrome, CodeXml, FolderOpen, Terminal, Headphones, FileText];
-const apps = ["Chrome", "VS Code", "Explorer", "Terminal", "Spotify", "PDF"];
+const coding = {
+  icons: [Chrome, CodeXml, FolderOpen, Terminal, Headphones, FileText],
+  apps: ["Chrome", "VS Code", "Explorer", "Terminal", "Spotify", "PDF"],
+};
 export function Waves() {
   return (
     <svg
@@ -201,13 +205,23 @@ function Inside({ n, m }: { n: number; m: number }) {
     </div>
   );
 }
-export function Desktop({
+export function Desktop({ mode = 0, story = false }: {mode?:number;story?:boolean}) {
+  if (story) return <Scene story />;
+  return <div className="workspace-stack">
+    {modes.map((name,i)=><Scene key={name} mode={i} inactive={mode!==i}/>)}
+  </div>
+}
+function Scene({
   mode = 0,
   story = false,
+  inactive = false,
 }: {
   mode?: number;
   story?: boolean;
+  inactive?: boolean;
 }) {
+  const alternative = mode === 1 ? study : mode === 2 ? gaming : null;
+  const {icons,apps}=alternative ?? coding;
   const ref = useRef<HTMLDivElement>(null),
     [top, front] = useState(-1);
   useEffect(() => {
@@ -276,8 +290,8 @@ export function Desktop({
     return () => mm.revert();
   }, [story]);
   return (
-    <div ref={ref} className={"desktop scene" + mode}>
-      <Waves />
+    <div ref={ref} inert={inactive} className={"desktop scene" + mode}>
+      {alternative ? <div className="landscape"/> : <Waves />}
       <div className="menubar">
         <img src={logo} alt="" />
         BeforeAfter <span>{modes[mode]} workspace</span>
@@ -286,8 +300,8 @@ export function Desktop({
       {icons.map((Icon, n) => (
         <div
           key={n}
-          style={{ zIndex: top === n ? 12 : undefined }}
-          className={"panel p" + n}
+          style={{ zIndex: top === n ? 12 : undefined, "--order":n } as React.CSSProperties}
+          className={(alternative ? "panel alt a" : "panel p") + n}
           role="button"
           tabIndex={0}
           aria-label={"Bring " + apps[n] + " to front"}
@@ -298,14 +312,14 @@ export function Desktop({
         >
           <div className="bar">
             <Icon />
-            {n === 1 ? scenes[mode][1] + " — " : ""}
+            {!alternative && n === 1 ? scenes[mode][1] + " — " : ""}
             {apps[n]}
             <span />
             <Minus />
             <Square />
             <X />
           </div>
-          <Inside n={n} m={mode} />
+          {alternative ? <div className="app-body">{alternative.contents[n]}</div> : <Inside n={n} m={mode} />}
         </div>
       ))}
       <div className="dock">

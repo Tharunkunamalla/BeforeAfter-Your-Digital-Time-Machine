@@ -1,3 +1,4 @@
+import { IconChoice } from "./IconChoice";
 import { useState, type CSSProperties } from "react";
 import {
   Play,
@@ -182,10 +183,13 @@ export function Timeline() {
   const list = use((s) => s.items)
     .filter((x) => !x.trash && x.snapshot)
     .sort((a, b) => b.time - a.time);
-  const [pos, move] = useState(0),
+  const [selectedId, selectId] = useState(""),
     [other, select] = useState("");
   if (!list.length) return <p>Take a quick snapshot to start your timeline.</p>;
-  const i = Math.min(pos, list.length - 1),
+  const i = Math.max(
+      0,
+      list.findIndex((x) => x.id === selectedId),
+    ),
     s = list[i],
     before = list.find((x) => x.id === other) || list[i + 1];
   return (
@@ -196,21 +200,61 @@ export function Timeline() {
           {i + 1} of {list.length}
         </small>
       </header>
-      <input
-        aria-label="Scrub history"
-        type="range"
-        min={0}
-        max={list.length - 1}
-        value={i}
-        onChange={(e) => move(+e.target.value)}
-      />
+      <div className="scrubber">
+        <button
+          aria-label="Newer snapshot"
+          disabled={!i}
+          onClick={() => selectId(list[i - 1].id)}
+        >
+          ‹
+        </button>
+        <div className="ticks">
+          <input
+            aria-label="Scrub history"
+            aria-valuetext={new Date(s.time).toLocaleString()}
+            type="range"
+            min={0}
+            max={Math.max(1, list.length - 1)}
+            disabled={list.length === 1}
+            value={i}
+            onChange={(e) => selectId(list[+e.target.value].id)}
+          />
+          <small>
+            <span>Latest</span>
+            <span>{s.auto ? "Automatic" : s.focus ? "Focus" : "Manual"}</span>
+            <span>Oldest</span>
+          </small>
+        </div>
+        <button
+          aria-label="Older snapshot"
+          disabled={i === list.length - 1}
+          onClick={() => selectId(list[i + 1].id)}
+        >
+          ›
+        </button>
+      </div>
       <Card key={s.id} s={s} />
-      <details>
-        <summary>Review {s.items.length} resources</summary>
-        {s.items.map((x, i) => (
-          <p key={i}>
-            {x.kind} · {x.name}
-          </p>
+      <div className="history-tools">
+        <button onClick={() => set({ draft: s })}>Edit snapshot</button>
+      </div>
+      <details className="snapshot-items">
+        <summary>View apps & resources · {s.items.length}</summary>
+        {s.items.map((x, j) => (
+          <div className="row" key={j}>
+            <SymbolIcon item={x} />
+            <div className="grow">
+              <b>{x.name}</b>
+              <small>
+                {x.kind} · {x.path}
+              </small>
+            </div>
+            <button
+              aria-label={"Restore " + x.name}
+              onClick={() => set({ plan: create([x], x.name) })}
+            >
+              <Play />
+            </button>
+          </div>
         ))}
       </details>
       <h2>What changed?</h2>
@@ -312,18 +356,7 @@ export function Collections() {
         return (
           <section key={i}>
             <header>
-              <input
-                className="short"
-                aria-label="Icon"
-                value={c.icon}
-                onChange={(e) => patch({ icon: e.target.value })}
-              />
-              <input
-                type="color"
-                aria-label="Color"
-                value={c.color}
-                onChange={(e) => patch({ color: e.target.value })}
-              />
+              <IconChoice icon={c.icon} onPick={patch} />
               <input
                 aria-label="Rename"
                 defaultValue={c.name}

@@ -15,7 +15,7 @@ fn key(item: &Value) -> Result<String> {
 // Older libraries with inline resources are upgraded on the next write.
 pub fn load(db: &Connection) -> Result<Value> {
     let mut data = get(db, "library")?;
-    if let Some(items) = data["items"].as_array_mut() {
+    if let Some(items) = data.get_mut("items").and_then(Value::as_array_mut) {
         for item in items {
             if item.get("items").is_none() {
                 *item = get(db, &key(item)?)?;
@@ -74,4 +74,11 @@ fn encrypted_library_lifecycle() {
             .unwrap(),
         1
     );
+}
+
+#[test]
+fn empty_database_has_no_library() {
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch("CREATE TABLE records(id TEXT PRIMARY KEY,data BLOB)").unwrap();
+    assert_eq!(load(&db).unwrap(), Value::Null);
 }

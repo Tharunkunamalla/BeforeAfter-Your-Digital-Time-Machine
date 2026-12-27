@@ -606,7 +606,7 @@ dialog .grow {
   .shell option::checkmark {
     color: var(--hot);
   }
-  .shell .icon-choice::picker(select) {
+  .shell .icon-choice:open::picker(select) {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     min-width: 173px;

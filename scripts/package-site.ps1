@@ -1,15 +1,15 @@
-param([string]$Installer="$PSScriptRoot\..\apps\desktop\src-tauri\target\release\bundle\nsis\BeforeAfter_0.2.1_x64-setup.exe")
+param([string]$Installer="$PSScriptRoot\..\apps\desktop\src-tauri\target\release\bundle\nsis\ReDock_0.2.1_x64-setup.exe")
 $ErrorActionPreference='Stop'
 $source=(Resolve-Path -LiteralPath $Installer).Path
 if ([IO.Path]::GetExtension($source) -ne '.exe') {throw 'Expected an NSIS installer'}
 $previous=$env:VITE_DOWNLOAD_URL
 Push-Location "$PSScriptRoot\.."
 try {
-    $env:VITE_DOWNLOAD_URL='./BeforeAfter-setup.exe'
+    $env:VITE_DOWNLOAD_URL='./ReDock-setup.exe'
     node node_modules/vite/bin/vite.js build apps/web
     if($LASTEXITCODE){throw 'Website build failed'}
-    Copy-Item -LiteralPath $source -Destination apps/web/dist/BeforeAfter-setup.exe
-    Get-FileHash apps/web/dist/BeforeAfter-setup.exe -Algorithm SHA256
+    Copy-Item -LiteralPath $source -Destination apps/web/dist/ReDock-setup.exe
+    Get-FileHash apps/web/dist/ReDock-setup.exe -Algorithm SHA256
 } finally {
     $env:VITE_DOWNLOAD_URL=$previous
     Pop-Location

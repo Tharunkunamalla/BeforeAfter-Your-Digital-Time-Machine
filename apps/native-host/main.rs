@@ -12,7 +12,7 @@ fn handle(msg: Value) -> Result<Value> {
         .as_str()
         .filter(|s| s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-'))
         .ok_or("Invalid profile")?;
-    let mut library = get(&tx, "library")?;
+    let library = get(&tx, "library")?;
     let mut response = json!({"workspaces":[],"domains":library["prefs"]["domains"],"enabled":library["prefs"]["browser"]!=false});
     if let Some(list) = library["items"].as_array() {
         response["workspaces"] = Value::Array(
@@ -25,7 +25,11 @@ fn handle(msg: Value) -> Result<Value> {
     }
     let key = format!("browser-{profile}");
     let mut state = get(&tx, &key)?;
-    state["seen"] = now().into();
+    let heartbeat = now().saturating_sub(state["seen"].as_u64().unwrap_or(0)) >= 15000;
+    let disabled = library["prefs"]["browser"] == false;
+    let clear = disabled && !state["tabs"].is_null();
+    if clear {state["tabs"] = Value::Null;}
+    if heartbeat {state["seen"] = now().into();}
     if let Some(tabs) = msg["tabs"].as_array() {
         if library["prefs"]["browser"] == false {
             return Err("Browser capture disabled".into());
@@ -45,6 +49,9 @@ fn handle(msg: Value) -> Result<Value> {
             v["path"] = u.as_str().into();
             v["kind"] = "Tab".into();
             v["profile"] = profile.into();
+            if library["prefs"]["titles"] != true {
+                v["name"] = u.host_str().unwrap_or("Website").into();
+            }
             clean.push(v);
         }
         state["tabs"] = Value::Array(clean);
@@ -65,7 +72,9 @@ fn handle(msg: Value) -> Result<Value> {
     }
     response["job"] = state["job"].clone();
     response["captured"] = state["captured"].clone();
-    put(&tx, &key, &state)?;
+    if heartbeat || clear || msg["tabs"].is_array() || msg["ack"].is_object() {
+        put(&tx, &key, &state)?;
+    }
     tx.commit().map_err(|e| e.to_string())?;
     Ok(response)
 }

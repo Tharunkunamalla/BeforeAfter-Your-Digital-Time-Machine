@@ -1,6 +1,6 @@
-# Contributing to BeforeAfter
+# Contributing to ReDock
 
-Found a bug or have an idea? [Open an issue](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/issues/new) with what you tried, what you expected and what happened. For a feature, describe the task someone would use it for.
+Found a bug or have an idea? [Open an issue](https://github.com/Tharunkunamalla/ReDock/issues/new) with what you tried, what you expected and what happened. For a feature, describe the task someone would use it for.
 
 ## Run the website first
 

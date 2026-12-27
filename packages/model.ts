@@ -81,6 +81,8 @@ export const defaults = {
   limit: 100,
   paused: false,
   tray: true,
+  notifications: true,
+  sounds: true,
   compact: false,
   mode: "Merge",
   shortcuts: [
@@ -94,6 +96,19 @@ export const defaults = {
   site: "http://localhost:5173/",
 };
 export type Prefs = typeof defaults;
+export function alternateKeys(keys: string[], unavailable: string[]) {
+  const used = new Set([...keys, ...unavailable]);
+  return keys.map((key) => {
+    if (!key || !unavailable.includes(key)) return key;
+    const suffix = key.split("+").pop();
+    const next = ["Ctrl+Alt+Shift+", "Ctrl+Shift+", "Alt+Shift+"]
+      .map((prefix) => prefix + suffix)
+      .find((candidate) => !used.has(candidate));
+    if (!next) return key;
+    used.add(next);
+    return next;
+  });
+}
 export type Library = {
   items: Space[];
   prefs: Prefs;

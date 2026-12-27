@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "BeforeAfter",
+  "name": "ReDock",
   "version": "0.2.0",
-  "description": "Save and reopen your workspace tabs with the local BeforeAfter desktop app.",
+  "description": "Save and reopen your workspace tabs with the local ReDock desktop app.",
   "permissions": [
     "tabs",
     "tabGroups",

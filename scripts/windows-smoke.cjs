@@ -143,6 +143,16 @@ async function check() {
     await button("Home").click();
     await button("Restore").waitFor();
     console.log("Trash and recovery verified");
+    if (process.env.REDOCK_TEST_HOTKEYS === "1") {
+      await require("./hotkey-smoke.cjs")(page, app.pid);
+      await quit();
+      await start();
+      await page.locator('aside [title="Settings"]').click();
+      for (const label of ["Desktop notifications", "Confirmation sounds"]) {
+        assert.equal(await page.getByLabel(label).isChecked(), false);
+      }
+      console.log("Feedback settings persisted after restart");
+    }
   } finally {
     fs.writeFileSync(stop, "");
     await quit();

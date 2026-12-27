@@ -6,23 +6,37 @@ const { execFileSync } = require("node:child_process");
 async function verify() {
   assert.equal(process.env.GITHUB_ACTIONS, "true");
   const root = path.resolve("package/apps/desktop/src-tauri/target/release");
-  const extension = JSON.parse(
-    execFileSync(path.join(root, "bridge-check.exe"), {
-      encoding: "utf8",
-      timeout: 30000,
-    }),
+  execFileSync(path.join(root, "bridge-check.exe"), {
+    stdio: "inherit",
+    timeout: 30000,
+  });
+  const extension = path.join(root, "BrowserExtension");
+  const file = path.join(
+    process.env.LOCALAPPDATA,
+    "BeforeAfter",
+    "Bridge",
+    "bridge.json",
   );
-  const host = JSON.parse(
-    fs.readFileSync(
-      path.join(
-        process.env.LOCALAPPDATA,
-        "BeforeAfter",
-        "Bridge",
-        "bridge.json",
-      ),
-    ),
-  );
+  const host = JSON.parse(fs.readFileSync(file));
   assert.ok(fs.existsSync(host.path));
+  const vendorKey =
+    "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\dev.beforeafter.bridge";
+  const registration = execFileSync("reg.exe", ["query", vendorKey, "/ve"], {
+    encoding: "utf8",
+  });
+  assert.ok(registration.includes(file));
+  console.log("Chrome native host registration passed");
+  // Playwright's unbranded Chromium reads a separate registry subtree.
+  execFileSync("reg.exe", [
+    "add",
+    vendorKey.replace("Google\\Chrome", "Chromium"),
+    "/ve",
+    "/t",
+    "REG_SZ",
+    "/d",
+    file,
+    "/f",
+  ]);
   const context = await chromium.launchPersistentContext("", {
     channel: "chromium",
     headless: true,

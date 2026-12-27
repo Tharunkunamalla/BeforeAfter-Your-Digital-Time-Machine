@@ -104,7 +104,7 @@ async function restore(job: Job, domains: string) {
           let tab: chrome.tabs.Tab | undefined;
           if (win === undefined) {
             const w = await chrome.windows.create({ url: t.path });
-            win = w.id;
+            if (!w) throw Error("Browser window unavailable"); win = w.id;
             tab = w.tabs?.[0];
           } else
             tab = await chrome.tabs.create({

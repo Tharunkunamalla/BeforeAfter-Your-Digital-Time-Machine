@@ -4,9 +4,10 @@ use serde_json::{json, Value};
 use std::collections::HashSet;
 
 fn key(item: &Value) -> Result<String> {
-    let id = item["id"].as_str().filter(|id| {
-        id.len() == 36 && id.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
-    }).ok_or("Missing workspace identifier")?;
+    let id = item["id"]
+        .as_str()
+        .filter(|id| id.len() == 36 && id.chars().all(|c| c.is_ascii_hexdigit() || c == '-'))
+        .ok_or("Missing workspace identifier")?;
     Ok(format!("space-{id}"))
 }
 
@@ -46,7 +47,8 @@ pub fn save(db: &Connection, data: &Value) -> Result<()> {
         for item in old {
             let id = key(item)?;
             if !retained.contains(&id) {
-                db.execute("DELETE FROM records WHERE id=?1", [id]).map_err(|e|e.to_string())?;
+                db.execute("DELETE FROM records WHERE id=?1", [id])
+                    .map_err(|e| e.to_string())?;
             }
         }
     }
@@ -57,12 +59,19 @@ pub fn save(db: &Connection, data: &Value) -> Result<()> {
 #[test]
 fn encrypted_library_lifecycle() {
     let db = Connection::open_in_memory().unwrap();
-    db.execute_batch("CREATE TABLE records(id TEXT PRIMARY KEY,data BLOB)").unwrap();
+    db.execute_batch("CREATE TABLE records(id TEXT PRIMARY KEY,data BLOB)")
+        .unwrap();
     let mut data = json!({"items":[{"id":"01234567-1234-1234-1234-012345678901","name":"QA","items":[{"kind":"App"}]}],"collections":[],"prefs":{"theme":"system"}});
-    save(&db,&data).unwrap();
-    assert_eq!(load(&db).unwrap(),data);
-    assert!(get(&db,"library").unwrap()["items"][0].get("items").is_none());
-    data["items"]=json!([]);
-    save(&db,&data).unwrap();
-    assert_eq!(db.query_row("SELECT count(*) FROM records",[],|r|r.get::<_,i64>(0)).unwrap(),1);
+    save(&db, &data).unwrap();
+    assert_eq!(load(&db).unwrap(), data);
+    assert!(get(&db, "library").unwrap()["items"][0]
+        .get("items")
+        .is_none());
+    data["items"] = json!([]);
+    save(&db, &data).unwrap();
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM records", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
 }

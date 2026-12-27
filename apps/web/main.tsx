@@ -24,7 +24,7 @@ import logo from "../../logo.svg";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
 const repo =
-  "https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine";
+  "https://github.com/Tharunkunamalla/ReDock";
 const download =
   import.meta.env.VITE_DOWNLOAD_URL || repo + "/actions/workflows/windows.yml";
 const features = [
@@ -36,7 +36,7 @@ const features = [
   [
     Command,
     "Quick switcher",
-    "Press Ctrl + Alt + Space while BeforeAfter is running. Search by workspace, folder, website or collection.",
+    "Press Ctrl + Alt + Space while ReDock is running. Search by workspace, folder, website or collection.",
   ],
   [
     Layers,
@@ -61,7 +61,7 @@ const faq = [
   ],
   [
     "Does it save unfinished work?",
-    "Save your files first. BeforeAfter reopens resources. Unsaved edits, running commands, playback and app memory are outside its scope.",
+    "Save your files first. ReDock reopens resources. Unsaved edits, running commands, playback and app memory are outside its scope.",
   ],
   [
     "Where does my data live?",
@@ -69,14 +69,14 @@ const faq = [
   ],
   [
     "How do I install it?",
-    "Open a successful Windows build on GitHub and download BeforeAfter-Windows while signed in. Extract the archive and run the unsigned x64 setup installer. The extension has a separate setup guide in the repository.",
+    "Open a successful Windows build on GitHub and download ReDock-Windows while signed in. Extract the archive and run the unsigned x64 setup installer. The extension has a separate setup guide in the repository.",
   ],
 ];
 function Brand() {
   return (
     <a className="brand" href="./">
       <img src={logo} alt="" />
-      BeforeAfter
+      ReDock
     </a>
   );
 }
@@ -151,7 +151,7 @@ function Preview({ data }: { data: Portable }) {
       >
         <Download /> Download workspace file
       </a>
-      <p>Choose Import on the BeforeAfter home screen to review this file.</p>
+      <p>Choose Import on the ReDock home screen to review this file.</p>
     </main>
   );
 }
@@ -289,9 +289,9 @@ function Landing() {
       </section>
       <section className="wrap purpose" id="purpose">
         <div>
-          <h4>03 / Why BeforeAfter</h4>
+          <h4>03 / Why ReDock</h4>
           <h2>Make room for<br />what’s next.</h2>
-          <p>When class starts in five minutes, tracking down every project tab later is the last thing you want to think about. We built BeforeAfter so you can switch tasks without rebuilding your desktop each time.</p>
+          <p>When class starts in five minutes, tracking down every project tab later is the last thing you want to think about. We built ReDock so you can switch tasks without rebuilding your desktop each time.</p>
         </div>
         <ol>
           <li><History /><div><b>Save the project</b><p>Capture your open apps and folders, attach files, and include browser tabs with the extension.</p></div></li>
@@ -345,7 +345,7 @@ function Landing() {
           <a href="#faq">FAQ</a>
         </div>
         <div className="footer-base">
-          <span>© {new Date().getFullYear()} BeforeAfter</span>
+          <span>© {new Date().getFullYear()} ReDock</span>
           <a href="#">Back to top <ArrowUp /></a>
         </div>
       </footer>

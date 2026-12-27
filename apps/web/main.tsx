@@ -1,0 +1,340 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  ArrowDown,
+  Sun,
+  Moon,
+  History,
+  Command,
+  LockKeyhole,
+  Share2,
+  Layers,
+  Globe,
+  Plus,
+  Download,
+  HardDrive,
+  Check,
+} from "lucide-react";
+import { Desktop, modes } from "./demo";
+import { decode, type Portable } from "../../packages/share";
+import logo from "../../logo.svg";
+import "@fontsource-variable/inter/index.css";
+import "./style.css";
+const repo =
+  "https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine";
+const download =
+  import.meta.env.VITE_DOWNLOAD_URL || repo + "/actions/workflows/windows.yml";
+const features = [
+  [
+    History,
+    "Time Machine",
+    "Compare two snapshots and restore individual missing resources. Set a capture interval or take snapshots by hand.",
+  ],
+  [
+    Command,
+    "Quick switcher",
+    "Press Ctrl + Alt + Space while BeforeAfter is running. Search by workspace, folder, website or collection.",
+  ],
+  [
+    Layers,
+    "Focus mode",
+    "Choose Switch to save a snapshot before minimizing unrelated windows. Restore the snapshot when you’re done.",
+  ],
+  [
+    Globe,
+    "Browser extension",
+    "Connect Chrome, Edge or Brave through the local bridge. Keep eligible URLs, pinned tabs and supported groups.",
+  ],
+  [
+    Share2,
+    "Share a workspace",
+    "Review public links and app suggestions before exporting a file or copying a compressed preview link.",
+  ],
+] as const;
+const faq = [
+  [
+    "What can I bring back?",
+    "Supported desktop apps, available Explorer folders, manually attached documents and VS Code projects. Browser tabs need the optional extension. Layouts are best effort.",
+  ],
+  [
+    "Does it save unfinished work?",
+    "Save your files first. BeforeAfter reopens resources. Unsaved edits, running commands, playback and app memory are outside its scope.",
+  ],
+  [
+    "Where does my data live?",
+    "Your Windows account protects local records with DPAPI. Sharing creates a separate readable file or link after review.",
+  ],
+  [
+    "How do I install it?",
+    "Open a successful Windows build on GitHub and download BeforeAfter-Windows while signed in. Extract the archive and run the unsigned x64 setup installer. The extension has a separate setup guide in the repository.",
+  ],
+];
+function Brand() {
+  return (
+    <a className="brand" href="./">
+      <img src={logo} alt="" />
+      BeforeAfter
+    </a>
+  );
+}
+function Windows() {
+  return (
+    <a className="cta" href={download}>
+      <i className="windows" />
+      Download for Windows
+    </a>
+  );
+}
+function Preview({ data }: { data: Portable }) {
+  const [selected, pick] = useState<string[]>([]),
+    [message, report] = useState("");
+  function open() {
+    let blocked = 0;
+    for (const url of selected) {
+      const w = window.open("about:blank", "_blank");
+      if (!w) blocked++;
+      else {
+        w.opener = null;
+        w.location.replace(url);
+      }
+    }
+    report(
+      blocked
+        ? blocked + " blocked. Use the individual links below."
+        : "Open requests sent.",
+    );
+  }
+  return (
+    <main className="shared">
+      <Brand />
+      <h4>SHARED WORKSPACE</h4>
+      <h2>{data.name}</h2>
+      <p>{data.description}</p>
+      <p>
+        Review each destination before opening. Shared links can lead to
+        external sites.
+      </p>
+      {data.links.map((x, i) => (
+        <div key={i}>
+          <input
+            aria-label={"Select " + x}
+            type="checkbox"
+            checked={selected.includes(x)}
+            onChange={(e) =>
+              pick(
+                e.target.checked
+                  ? [...selected, x]
+                  : selected.filter((y) => y !== x),
+              )
+            }
+          />
+          <Globe />
+          <a href={x} target="_blank" rel="noreferrer">
+            {x}
+          </a>
+        </div>
+      ))}
+      {data.apps.length > 0 && <p>Recommended apps · {data.apps.join(", ")}</p>}
+      <button className="cta" disabled={!selected.length} onClick={open}>
+        Open selected
+      </button>
+      <p>{message}</p>
+      <a
+        download="Shared.baworkspace"
+        href={
+          "data:application/json;charset=utf-8," +
+          encodeURIComponent(JSON.stringify(data))
+        }
+      >
+        <Download /> Download workspace file
+      </a>
+      <p>Choose Import on the BeforeAfter home screen to review this file.</p>
+    </main>
+  );
+}
+function Landing() {
+  const [dark, theme] = useState(false),
+    [mode, change] = useState(0),
+    [index, expand] = useState(0);
+  useEffect(() => {
+    const cursor = document.querySelector<HTMLElement>(".cursor")!;
+    function move(e: PointerEvent) {
+      cursor.style.transform =
+        "translate(" + (e.clientX - 13) + "px," + (e.clientY - 13) + "px)";
+      cursor.classList.toggle(
+        "wide",
+        !!(e.target as Element).closest("a,button,summary,[role=button]"),
+      );
+    }
+    window.addEventListener("pointermove", move);
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
+  return (
+    <div className={dark ? "site dark" : "site"}>
+      <div className="cursor" />
+      <nav>
+        <Brand />
+        <div className="links">
+          <a href="#demo">How it works</a>
+          <a href="#timeline">Time Machine</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div>
+          <button aria-label="Change theme" onClick={() => theme(!dark)}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <a href="#download" className="navcta">
+            Download <ArrowDown />
+          </a>
+        </div>
+      </nav>
+      <header className="hero">
+        <div className="eyebrow">
+          <span /> YOUR DIGITAL TIME MACHINE
+        </div>
+        <h1>
+          Pick up exactly
+          <br />
+          where you <em>left off.</em>
+        </h1>
+        <p>Your entire workspace, saved in a moment. Restored in a click.</p>
+        <div className="buttons">
+          <Windows />
+          <a href="#demo">
+            See how it works <ArrowUpRight />
+          </a>
+        </div>
+      </header>
+      <section className="story" id="demo">
+        <div className="stage">
+          <Desktop story />
+          <small>
+            SCROLL TO CAPTURE & RESTORE <ArrowDown />
+          </small>
+        </div>
+      </section>
+      <section className="wrap split" id="timeline">
+        <div>
+          <h4>01 / TIME MACHINE</h4>
+          <h2>
+            One day.
+            <br />
+            Many desktops.
+          </h2>
+          <p>
+            Move through the day and bring back the tools for the task at hand.
+          </p>
+          <div className="modes">
+            {modes.map((x, i) => (
+              <button
+                aria-pressed={mode === i}
+                key={x}
+                onClick={() => change(i)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <Desktop mode={mode} />
+          <input
+            type="range"
+            aria-label="Workspace timeline"
+            min={0}
+            max={2}
+            value={mode}
+            onChange={(e) => change(+e.target.value)}
+          />
+          <div className="times">
+            {["09:41", "14:15", "20:30"].map((t, i) => (
+              <button key={t} onClick={() => change(i)}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="wrap" id="features">
+        <h4>02 / FEATURES</h4>
+        <h2>Keep your place.</h2>
+        <div className="bento">
+          <article>
+            <div className="vault">
+              <HardDrive />
+              <LockKeyhole />
+            </div>
+            <h3>Local by default.</h3>
+            <p>
+              Your Windows account protects your library. No sign-in required
+              for capture or restore.
+            </p>
+          </article>
+          {features.map(([Icon, title, body], i) => (
+            <button
+              key={title}
+              aria-expanded={index === i}
+              onClick={() => expand(i === index ? -1 : i)}
+            >
+              <Icon />
+              <h3>{title}</h3>
+              {i === index ? <p>{body}</p> : <Plus />}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="wrap faq" id="faq">
+        <h4>03 / FAQ</h4>
+        <h2>Good to know.</h2>
+        {faq.map(([q, a]) => (
+          <details key={q}>
+            <summary>
+              {q}
+              <Plus />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
+      <section id="download">
+        <img width="76" src={logo} alt="" />
+        <h2>
+          Leave everything.
+          <br />
+          Lose nothing.
+        </h2>
+        <Windows />
+        <small>Windows x64 · Unsigned preview · GitHub Actions</small>
+      </section>
+      <footer className="wrap">
+        <Brand />
+        <a href={repo}>
+          GitHub <ArrowUpRight />
+        </a>
+      </footer>
+    </div>
+  );
+}
+function App() {
+  if (location.hash.startsWith("#share=")) {
+    try {
+      return <Preview data={decode(location.hash)} />;
+    } catch {
+      return (
+        <main className="shared">
+          <Brand />
+          <h2>Invalid workspace link</h2>
+          <p>Ask the sender for a new file or link.</p>
+        </main>
+      );
+    }
+  }
+  return <Landing />;
+}
+const favicon = document.createElement("link");
+favicon.rel = "icon";
+favicon.href = logo;
+document.head.append(favicon);
+createRoot(document.getElementById("root")!).render(<App />);

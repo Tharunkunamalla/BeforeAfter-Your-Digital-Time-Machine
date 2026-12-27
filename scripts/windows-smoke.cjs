@@ -33,14 +33,16 @@ async function check() {
   let page, app, browser;
   async function start() {
     const profile = fs.mkdtempSync(path.join(dir, "view-"));
+    const hosted = process.env.GITHUB_ACTIONS === "true";
     app = spawn(exe, [], {
       ...launch,
+      stdio: hosted ? "inherit" : "ignore",
       env: {
         ...process.env,
         LOCALAPPDATA: dir,
         WEBVIEW2_USER_DATA_FOLDER: profile,
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
-          "--remote-debugging-port=0 --remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port="+(hosted?9355:0)+" --remote-debugging-address=127.0.0.1",
       },
     });
     const file = path.join(profile, "EBWebView", "DevToolsActivePort");

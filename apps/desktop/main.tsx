@@ -248,7 +248,7 @@ function App() {
           <aside>
             <header>
               <img width={31} src={logo} />
-              <b>BeforeAfter</b>
+              <b>ReDock</b>
             </header>
             {Object.entries(nav).map(([name, Icon]) => (
               <button

@@ -6,10 +6,17 @@ use windows::Win32::{
 };
 pub type Result<T> = std::result::Result<T, String>;
 pub fn db() -> Result<Connection> {
-    let path = std::path::PathBuf::from(
+    let root = std::path::PathBuf::from(
         std::env::var_os("LOCALAPPDATA").ok_or("No local data directory")?,
     )
-    .join("BeforeAfter");
+    .join("ReDock");
+    // Keep existing libraries in place, including any SQLite WAL files.
+    let legacy = root.with_file_name("BeforeAfter");
+    let path = if !root.join("library.db").exists() && legacy.join("library.db").is_file() {
+        legacy
+    } else {
+        root
+    };
     std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
     let db = Connection::open(path.join("library.db")).map_err(|e| e.to_string())?;
     db.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,data BLOB NOT NULL); PRAGMA user_version=1;").map_err(|e|e.to_string())?;

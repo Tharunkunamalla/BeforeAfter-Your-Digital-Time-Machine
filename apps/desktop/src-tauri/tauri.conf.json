@@ -1,8 +1,8 @@
 {
-  "productName": "BeforeAfter",
+  "productName": "ReDock",
   "version": "0.2.1",
-  "identifier": "dev.beforeafter.desktop",
-  "mainBinaryName": "beforeafter",
+  "identifier": "dev.redock.desktop",
+  "mainBinaryName": "redock",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "BeforeAfter",
+        "title": "ReDock",
         "width": 1210,
         "height": 810,
         "minWidth": 760,

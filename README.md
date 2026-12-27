@@ -85,27 +85,54 @@ To make share links accessible to others, set the deployed website URL in deskto
 - Reuse relies on executable or folder path and browser profile. Single-instance apps, elevated windows, multiple browser windows and changes to displays can affect results. Position and state requests are best effort. A detected window does not verify its internal contents.
 - See [progress and open work](PROGRESS.md) for the current verification boundary.
 
-## Repository map
+## Project Structure
+
+Key files and folders for contributors
 
 ```text
-.github/workflows/windows.yml
-apps/
-  desktop/
-    index.html  main.tsx  IconChoice.tsx  dialogs.tsx  library.tsx  settings.tsx
-    store.ts  style.css  vite.config.ts
-    src-tauri/
-      Cargo.toml  Cargo.lock  build.rs  tauri.conf.json
-      icons/{128x128.png,icon.ico,icon.png}
-      browser.conf.json
-      src/{main,bridge,capture,restore,storage,library,icons}.rs
-  extension/
-    index.html  main.tsx  background.ts  style.css  vite.config.ts
-    public/{manifest.json,icon.png}
-  native-host/main.rs
-  web/{index.html,main.tsx,demo.tsx,workspaces.tsx,workspaces.css,style.css,vite.config.ts}
-packages/{model,share}.ts
-scripts/{bridge.ps1,browser-smoke.cjs,check-host.mjs,windows-smoke.cjs,package-site.ps1}
-tests/{library.test.ts,extension.test.ts,BeforeAfterFixture.cs}
-.gitignore  logo.svg  package.json  package-lock.json  tsconfig.json
-PLAN.md  PROGRESS.md  README.md
+BeforeAfter/
+├── .github/workflows/
+│   ├── windows.yml           # Build Windows installers
+│   └── verify.yml            # Test setup, removal and browser integration
+├── apps/
+│   ├── desktop/              # Windows app · React + TypeScript
+│   │   ├── main.tsx          # App shell and navigation
+│   │   ├── library.tsx       # Saved workspaces and timeline
+│   │   ├── dialogs.tsx       # Capture and restore dialogs
+│   │   ├── settings.tsx      # Preferences and shortcuts
+│   │   ├── store.ts          # Desktop state
+│   │   └── src-tauri/        # Native Windows backend · Rust + Tauri
+│   │       ├── branding/     # Installer and uninstaller artwork
+│   │       ├── tauri.conf.json
+│   │       └── src/
+│   │           ├── main.rs   # App startup and native commands
+│   │           ├── capture.rs # Read open windows and folders
+│   │           ├── restore.rs # Reopen resources and position windows
+│   │           ├── storage.rs # Local SQLite storage and Windows DPAPI
+│   │           └── bridge.rs  # Browser connection setup
+│   ├── extension/            # Chromium extension
+│   │   ├── main.tsx          # Popup and tab selection
+│   │   ├── background.ts     # Browser events and native messaging
+│   │   └── public/
+│   │       └── manifest.json # Extension permissions
+│   ├── native-host/
+│   │   └── main.rs           # Receive messages from the extension
+│   └── web/                  # Interactive website · React + Vite
+│       ├── main.tsx          # Landing page and shared links
+│       ├── demo.tsx          # Animated desktop demo
+│       └── workspaces.tsx    # Workspace previews
+├── packages/
+│   ├── model.ts              # Shared workspace types and logic
+│   └── share.ts              # Share link and file handling
+├── scripts/                  # Packaging and integration checks
+├── tests/                    # Automated tests and Windows fixtures
+├── package.json              # npm scripts and dependencies
+├── CONTRIBUTING.md           # Contributor setup and pull requests
+├── PROGRESS.md               # Verification notes and remaining work
+├── README.md
+└── LICENSE                   # MIT
 ```
+
+## License
+
+BeforeAfter is available under the [MIT License](LICENSE).

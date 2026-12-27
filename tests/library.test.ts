@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   create,
   defaults,
+  alternateKeys,
   upsert,
   retain,
   safe,
@@ -12,6 +13,22 @@ import {
   type Resource,
 } from "../packages/model";
 import { curate, parse, encode, decode, unpack } from "../packages/share";
+
+test("shortcut suggestions handle all five conflicts without changing defaults", () => {
+  const suggested = alternateKeys(defaults.shortcuts, defaults.shortcuts);
+  assert.deepEqual(
+    suggested,
+    ["S", "R", "Space", "T", "Q"].map((k) => "Ctrl+Alt+Shift+" + k),
+  );
+  assert.equal(defaults.shortcuts[0], "Ctrl+Alt+S");
+});
+
+test("shortcut suggestions preserve disabled and working keys and avoid duplicates", () => {
+  assert.deepEqual(
+    alternateKeys(["", "Ctrl+Alt+Q", "Ctrl+Alt+Shift+Q"], ["Ctrl+Alt+Q"]),
+    ["", "Ctrl+Shift+Q", "Ctrl+Alt+Shift+Q"],
+  );
+});
 const web = {
   name: "Private window",
   kind: "Tab",

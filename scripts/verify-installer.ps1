@@ -108,6 +108,8 @@ Start-Process -FilePath "$root\uninstall.exe"
 [void](Get-WizardPage 'uninstall-complete')
 Start-Sleep -Seconds 3
 if((Test-Path "$root\redock.exe") -or (Test-Path "$root\uninstall.exe")){throw 'Application files remain'}
-if((Get-Content $marker) -ne 'preserve-me'){throw 'Library was modified'}
+if((Get-Content -LiteralPath $marker -Raw).Trim() -cne 'preserve-me'){throw 'Library was modified'}
+# Keep the test marker as evidence without blocking the next test's SQLite database.
+Move-Item -LiteralPath $marker -Destination (Join-Path $pwd 'wizard-review/preserved-marker.txt')
 Write-Host 'Installation, removal, and library preservation passed'
 

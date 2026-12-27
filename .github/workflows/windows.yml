@@ -17,6 +17,13 @@ jobs:
           workspaces: apps/desktop/src-tauri
           cache-on-failure: true
       - run: New-Item -ItemType Directory -Force apps/desktop/dist
+      - run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-rust
+          path: |
+            apps/desktop/src-tauri/src
+            apps/native-host/main.rs
       - run: cargo build --release --bins --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: npm test

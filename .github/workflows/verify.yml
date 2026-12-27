@@ -35,6 +35,14 @@ jobs:
           run-id: ${{ inputs.build }}
           github-token: ${{ github.token }}
           path: package
+      - name: Test branded install and removal
+        timeout-minutes: 5
+        run: ./scripts/verify-installer.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wizard-review
+          path: wizard-review
       - name: Verify real native registration and browser capture
         timeout-minutes: 6
         run: |

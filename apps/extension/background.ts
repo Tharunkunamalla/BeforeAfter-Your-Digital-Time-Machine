@@ -21,7 +21,7 @@ async function send(message: object): Promise<Reply> {
     await chrome.storage.local.set({ profile });
   }
   if (!port) {
-    port = chrome.runtime.connectNative("dev.beforeafter.bridge");
+    port = chrome.runtime.connectNative("dev.redock.bridge");
     port.onMessage.addListener((r: Reply) => {
       const p = pending.shift();
       if (r.error) p?.reject(Error(r.error));
@@ -168,7 +168,7 @@ chrome.runtime.onMessage.addListener((msg, _, respond) => {
   (async () => {
     const r = await send({});
     if (!msg.save) return r;
-    if (!r.enabled) throw Error("Enable browser capture in BeforeAfter");
+    if (!r.enabled) throw Error("Enable browser capture in ReDock");
     const tabs = await capture(msg.scope, r.domains);
     const saved = await send({ save: true, id: msg.id, name: msg.name, tabs });
     dirty = true;

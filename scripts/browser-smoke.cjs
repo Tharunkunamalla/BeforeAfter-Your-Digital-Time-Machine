@@ -74,7 +74,7 @@ module.exports = async (page, dir) => {
     await page.waitForTimeout(5000);
     await home();
     await page.getByTitle("Refresh", { exact: true }).click();
-    await page.getByText("Review", { exact: true }).click();
+    await page.getByRole("button", {name:"Capture workspace",exact:true}).first().click();
     await page
       .getByText("https://example.org/fixture", { exact: false })
       .first()

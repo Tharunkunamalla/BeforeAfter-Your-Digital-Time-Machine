@@ -13,6 +13,9 @@
 
 ## Verification
 
+- [Verified Windows build](https://github.com/Tharunkunamalla/BeforeAfter-Your-Digital-Time-Machine/actions/runs/52099265106) at 3ec9c10 produced unsigned NSIS and MSI packages, the host, the extension and the website. The desktop test executable passed from a new empty database. The disposable Windows fixture was captured and saved, restored after restart, recognized on repeat restore, and reported missing after relocation. Trash and recovery passed. The installer UI itself was not exercised.
+- The website and installer artifact contain identical NSIS files with SHA-256 89225C7C98160137E977047258E8B6017055A1E5DB9D8EDD5C930ABF1FF54D19. Subsequent repository updates cover tests and documentation.
+
 - Local TypeScript typecheck and production builds for web, desktop and extension. Nine local tests including the Chromium adapter using browser API test doubles. The adapter test exercises ordered, pinned, grouped and skipped tabs, filtering and disconnect handling.
 - Edge headless checks at 1366 × 900 and 390 × 844 for website layout, scroll save, workspace selection and FAQ expansion. Desktop UI harness at 1210 × 810 and 760 × 590 for creating an empty space, adding a URL and selective restore.
 - Windows runner compiled both executables. Native Messaging binary checked with disposable storage for origin restriction, message framing, invalid profiles, unsupported URLs, queue protection and persistence across restart.

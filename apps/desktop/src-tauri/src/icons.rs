@@ -24,7 +24,7 @@ pub fn icons(args: Value) -> Result<Value> {
       [Console]::OutputEncoding=[Text.Encoding]::UTF8
       Add-Type -AssemblyName System.Drawing
       $result=@{}
-      foreach($p in (ConvertFrom-Json $env:BEFOREAFTER_ICON_PATHS)) {
+      foreach($p in (ConvertFrom-Json $env:REDOCK_ICON_PATHS)) {
         try {
           $icon=[Drawing.Icon]::ExtractAssociatedIcon($p)
           $bitmap=$icon.ToBitmap()
@@ -39,7 +39,7 @@ pub fn icons(args: Value) -> Result<Value> {
     let output = Command::new(system("WindowsPowerShell\\v1.0\\powershell.exe"))
         .args(["-NoProfile", "-NonInteractive", "-Command", script])
         .env(
-            "BEFOREAFTER_ICON_PATHS",
+            "REDOCK_ICON_PATHS",
             serde_json::json!(paths).to_string(),
         )
         .creation_flags(0x08000000)

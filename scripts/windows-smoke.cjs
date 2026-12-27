@@ -67,6 +67,12 @@ async function check() {
   try {
     await start();
     await button("Skip setup").click();
+    if (
+      process.env.GITHUB_ACTIONS === "true" &&
+      process.env.BA_BROWSER_TEST === "1"
+    ) {
+      await require("./browser-smoke.cjs")(page, dir);
+    }
     await button("Capture workspace").first().click();
     await button("None").click();
     await page

@@ -26,6 +26,7 @@ jobs:
             apps/native-host/main.rs
       - run: cargo build --release --bins --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: node scripts/check-host.mjs
       - run: npm test
       - run: npm run build
       - run: npm run desktop -- build

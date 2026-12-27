@@ -13,14 +13,14 @@ async function verify() {
   const extension = path.join(root, "BrowserExtension");
   const file = path.join(
     process.env.LOCALAPPDATA,
-    "BeforeAfter",
+    "ReDock",
     "Bridge",
     "bridge.json",
   );
   const host = JSON.parse(fs.readFileSync(file));
   assert.ok(fs.existsSync(host.path));
   const vendorKey =
-    "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\dev.beforeafter.bridge";
+    "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\dev.redock.bridge";
   const registration = execFileSync("reg.exe", ["query", vendorKey, "/ve"], {
     encoding: "utf8",
   });

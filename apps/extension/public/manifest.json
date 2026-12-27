@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "BeforeAfter",
+  "version": "0.1.0",
+  "description": "Save and reopen your workspace tabs with the local BeforeAfter desktop app.",
+  "permissions": ["tabs", "tabGroups", "nativeMessaging", "storage", "alarms"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "index.html" },
+  "icons": { "128": "icon.png" },
+  "incognito": "not_allowed"
+}

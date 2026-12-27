@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  create,
+  defaults,
+  upsert,
+  retain,
+  safe,
+  tabUrl,
+  compare,
+  different,
+  type Resource,
+} from "../packages/model";
+import { curate, parse, encode, decode, unpack } from "../packages/share";
+const web = {
+  name: "Private window",
+  kind: "Tab",
+  path: "https://example.com/docs?secret=abcd#personal",
+};
+const local = {
+  name: "Private document",
+  kind: "Document",
+  path: "C:/Users/person/notes.pdf",
+};
+test("Create, rename, trash and recover by stable id", () => {
+  const x = create([web]);
+  let list = upsert([], x);
+  list = upsert(list, { ...x, name: "New", trash: true });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].name, "New");
+  assert.ok(list[0].trash);
+  assert.equal(upsert(list, { ...list[0], trash: false })[0].trash, false);
+});
+test("Automatic retention protects manual and pinned snapshots", () => {
+  const old = { ...create(), snapshot: true, time: 0 };
+  const auto = { ...old, auto: true };
+  assert.deepEqual(retain([old, auto, { ...auto, favorite: true }], defaults), [
+    old,
+    { ...auto, favorite: true },
+  ]);
+});
+test("Multiple identical resources retain their counts", () => {
+  assert.equal(compare([web, web], [web]).Removed.length, 1);
+  assert.equal(compare([web], [web, local]).Added.length, 1);
+  assert.equal(different([web], [web]), false);
+});
+test("Tiny layout jitter is ignored but changing monitors and ordering counts", () => {
+  const layout = {
+    x: 0.1,
+    y: 0.2,
+    w: 0.5,
+    h: 0.5,
+    monitor: "one",
+    dpi: 96,
+    state: "normal",
+  };
+  const row = { ...local, layout };
+  assert.equal(
+    different([row], [{ ...row, layout: { ...layout, x: 0.101 } }]),
+    false,
+  );
+  assert.ok(
+    different([row], [{ ...row, layout: { ...layout, monitor: "two" } }]),
+  );
+  assert.ok(different([web], [{ ...web, index: 2 }]));
+});
+test("Reject credentials, internal URLs and active content", () => {
+  for (const path of [
+    "javascript:alert(1)",
+    "data:text/html,hi",
+    "file:///C:/test",
+    "chrome://settings",
+    "https://u:p@example.com",
+  ])
+    assert.equal(safe(path), null);
+});
+test("Exclude domain and subdomains without substring overreach", () => {
+  assert.equal(tabUrl("https://a.example.com", "example.com"), null);
+  assert.equal(
+    tabUrl("https://myexample.com/?access_token=a&x=y#abc", "example.com"),
+    "https://myexample.com/?x=y",
+  );
+});
+test("Portable round trip removes private metadata and launch targets", () => {
+  const s = create(
+    [
+      web,
+      local,
+      { kind: "App", path: "C:/Users/person/Code.exe", name: "title" },
+    ],
+    "Private project",
+  );
+  const p = curate(s);
+  assert.deepEqual(p.links, ["https://example.com/docs"]);
+  assert.deepEqual(p.apps, ["Code"]);
+  assert.doesNotMatch(JSON.stringify(p), /Private|abcd|person|title|exe/);
+  assert.deepEqual(decode(encode(p)), p);
+  assert.deepEqual(
+    unpack(p).map((x) => x.kind),
+    ["Tab", "Recommendation"],
+  );
+});
+test("Strict schema rejects additional or dangerous fields and oversized files", () => {
+  const p = curate(create([web]));
+  for (const raw of [
+    "null",
+    "{",
+    " ".repeat(200001),
+    ...[
+      { ...p, version: 2 },
+      { ...p, command: "run" },
+      { ...p, apps: ["C:/bad.exe"] },
+      { ...p, links: ["javascript:alert(1)"] },
+      { ...p, links: ["http://127.0.0.1/"] },
+      { ...p, links: ["https://example.com/?token=bad"] },
+    ].map((x) => JSON.stringify(x)),
+  ])
+    assert.throws(() => parse(raw));
+  assert.throws(() => decode("#share=" + "X".repeat(7000)));
+});

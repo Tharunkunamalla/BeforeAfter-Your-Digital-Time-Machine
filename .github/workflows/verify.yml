@@ -35,17 +35,12 @@ jobs:
           run-id: ${{ inputs.build }}
           github-token: ${{ github.token }}
           path: package
-      - name: Prepare browser runtimes
+      - name: Verify real native registration and browser capture
+        timeout-minutes: 6
         run: |
-          $installer=Join-Path $env:RUNNER_TEMP 'WebViewSetup.exe'
-          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
-          $signature=Get-AuthenticodeSignature $installer
-          if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Microsoft Corporation'){throw 'Invalid WebView2 installer'}
-          Start-Process -FilePath $installer -ArgumentList '/silent /install' -WindowStyle Hidden -Wait
-          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -ErrorAction SilentlyContinue
-          npm install --no-save --package-lock=false playwright-core@1.56.1
-          npx playwright-core install chromium --no-shell
-      - name: Verify packaged app and Chromium bridge
-        env:
-          BA_BROWSER_TEST: "1"
-        run: node scripts/windows-smoke.cjs package/apps/desktop/src-tauri/target/release/beforeafter.exe
+          cargo build --manifest-path tests/bridge/Cargo.toml
+          Copy-Item tests/bridge/target/debug/bridge-check.exe package/apps/desktop/src-tauri/target/release/
+          npm install --prefix browser-tools --no-save playwright-core@1.56.1
+          $env:NODE_PATH="$pwd/browser-tools/node_modules"
+          node browser-tools/node_modules/playwright-core/cli.js install chromium --no-shell
+          node scripts/verify-extension.cjs

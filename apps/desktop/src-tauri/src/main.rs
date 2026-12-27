@@ -97,7 +97,7 @@ fn run(op: &str, args: Value) -> Result<Value> {
             let file = match args.as_str().unwrap_or("") {
                 "Folder" | "Project" => d.pick_folder(),
                 "App" => d.add_filter("Application", &["exe"]).pick_file(),
-                "Import" => d.add_filter("BeforeAfter", &["baworkspace"]).pick_file(),
+                "Import" => d.add_filter("ReDock", &["baworkspace"]).pick_file(),
                 _ => d.pick_file(),
             };
             if let Some(p) = file {
@@ -216,7 +216,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![native, configure, display])
         .setup(|app| {
             let menu = MenuBuilder::new(app)
-                .text("Home", "Open BeforeAfter")
+                .text("Home", "Open ReDock")
                 .text("capture", "Capture workspace")
                 .text("restore", "Restore last")
                 .text("Workspaces", "Recent workspaces")
@@ -246,5 +246,5 @@ fn main() {
             _ => {}
         })
         .run(tauri::generate_context!())
-        .expect("Cannot start BeforeAfter");
+        .expect("Cannot start ReDock");
 }

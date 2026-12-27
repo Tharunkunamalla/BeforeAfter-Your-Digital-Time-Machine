@@ -502,3 +502,185 @@ dialog .grow {
     transition: none !important;
   }
 }
+
+.shell,
+.shell * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+.shell :is(select, input, button):focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+.shell select {
+  cursor: pointer;
+  min-width: 9rem;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.shell select:hover {
+  border-color: var(--muted);
+}
+.shell .icon-choice {
+  min-width: 4.3rem;
+  width: 4.3rem;
+  font-size: 18px;
+  padding: 6px 9px;
+}
+.shell .collection-choice {
+  min-width: 11.5rem;
+  max-width: 50%;
+}
+.shell dialog .row > input.grow {
+  width: auto;
+  flex: 1 1 0;
+}
+.shell dialog footer select {
+  max-width: 55%;
+}
+.shell .row .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell .top,
+.settings header {
+  backdrop-filter: blur(20px);
+  background: color-mix(in srgb, var(--base) 92%, transparent);
+}
+.settings header {
+  position: sticky;
+  top: 64px;
+  z-index: 2;
+  padding: 8px 0;
+}
+.settings .guide,
+.scrubber {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--side);
+}
+.browser-connect .row {
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.settings .guide input {
+  width: 100% !important;
+}
+@supports (appearance: base-select) {
+  .shell select,
+  .shell select::picker(select) {
+    appearance: base-select;
+  }
+  .shell select::picker(select) {
+    background: color-mix(in srgb, var(--card) 87%, transparent);
+    color: var(--ink);
+    backdrop-filter: blur(24px) saturate(155%);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 5px;
+    box-shadow: 0 15px 40px #0003;
+    max-height: min(320px, 55vh);
+    max-width: min(460px, 85vw);
+    margin-block: 5px;
+  }
+  .shell select::picker-icon {
+    color: var(--muted);
+  }
+  .shell option {
+    padding: 9px 11px;
+    gap: 9px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .shell option:hover,
+  .shell option:focus-visible {
+    background: var(--hover);
+  }
+  .shell option:checked {
+    background: color-mix(in srgb, var(--hot) 14%, transparent);
+    color: var(--ink);
+  }
+  .shell option::checkmark {
+    color: var(--hot);
+  }
+  .shell .icon-choice::picker(select) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    min-width: 173px;
+  }
+  .shell .icon-choice option {
+    font-size: 21px;
+    justify-content: center;
+    padding: 8px;
+  }
+  .shell .icon-choice option::checkmark {
+    display: none;
+  }
+}
+.scrubber {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.scrubber button {
+  font-size: 25px;
+  line-height: 1;
+  background: var(--hover);
+}
+.ticks {
+  flex: 1;
+  min-width: 0;
+}
+.ticks small {
+  display: flex;
+  justify-content: space-between;
+  letter-spacing: 0.04em;
+}
+.ticks input[type="range"] {
+  appearance: none;
+  display: block;
+  height: 30px;
+  cursor: ew-resize;
+  background: repeating-linear-gradient(
+      90deg,
+      var(--line) 0 2px,
+      transparent 2px 9px
+    )
+    center/100% 13px no-repeat;
+  margin: 0 0 5px;
+}
+.ticks input::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 26px;
+  border-radius: 5px;
+  background: var(--hot);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hot) 16%, transparent);
+}
+.timeline .preview {
+  height: clamp(160px, 24vh, 260px);
+}
+.history-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.history-tools button {
+  background: var(--hover);
+}
+.snapshot-items summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.snapshot-items .row {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  margin-top: 10px;
+}
+.timeline .snapshot-items {
+  margin-top: 8px;
+}

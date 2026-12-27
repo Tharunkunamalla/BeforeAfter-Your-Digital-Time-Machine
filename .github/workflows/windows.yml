@@ -33,13 +33,13 @@ jobs:
       - run: ./scripts/package-site.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: BeforeAfter-Windows
+          name: ReDock-Windows
           path: |
             apps/desktop/src-tauri/target/release/bundle/*/*
             apps/desktop/src-tauri/target/release/BrowserExtension
             apps/desktop/src-tauri/target/release/Bridge
-            apps/desktop/src-tauri/target/release/beforeafter-host.exe
-            apps/desktop/src-tauri/target/release/beforeafter.exe
+            apps/desktop/src-tauri/target/release/redock-host.exe
+            apps/desktop/src-tauri/target/release/redock.exe
             apps/desktop/src-tauri/Cargo.lock
             apps/extension/dist
             apps/web/dist

@@ -347,7 +347,7 @@ export function Settings() {
       </section>
       <Connect />
       <section>
-        <h3>BeforeAfter · 0.2.0</h3>
+        <h3>BeforeAfter · 0.2.1</h3>
         <p>Local SQLite library · {(size / 1048576).toFixed(2)} MB</p>
         <button
           onClick={async () => {

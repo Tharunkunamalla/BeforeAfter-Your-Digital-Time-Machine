@@ -65,7 +65,7 @@ fn handle(msg: Value) -> Result<Value> {
                 return Err("No eligible tabs".into());
             }
             if !state["pending"].is_null() {
-                return Err("Open BeforeAfter to finish previous save".into());
+                return Err("Open ReDock to finish previous save".into());
             }
             state["pending"] = json!({"id":msg["id"],"name":msg["name"],"tabs":state["tabs"]});
         }

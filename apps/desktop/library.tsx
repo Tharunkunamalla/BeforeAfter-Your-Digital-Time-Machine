@@ -21,6 +21,16 @@ import {
 } from "../../packages/model";
 import { use, set, save, update } from "./store";
 export function SymbolIcon({ item }: { item: Resource }) {
+  const icon = use((s) => s.icons[item.path]);
+  if (icon)
+    return (
+      <img
+        alt={item.name}
+        width={20}
+        height={20}
+        src={"data:image/png;base64," + icon}
+      />
+    );
   const Icon =
     (
       {

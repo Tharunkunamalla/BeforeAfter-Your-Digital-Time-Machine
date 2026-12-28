@@ -18,17 +18,19 @@ Upgrading from BeforeAfter? Quit the previous app first. ReDock uses your existi
 
 ### Setup and removal
 
-Use the 0.3.1 setup executable for the ReDock-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
+Use the 0.4.0 setup executable for the ReDock-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
 
 ### Startup and session snapshots
 
 In **Settings → Windows startup**, enable **Launch at sign-in** and optionally **Start minimized in the tray**. Choose **Save changes**. Opening ReDock manually still shows its window.
 
+**Restore previous session at sign-in** enables sign-in launch and shutdown snapshots together. After a normal shutdown or sign-out, ReDock merges the newly recovered session with existing windows once. It skips older timeline entries and manual launches. Review your exclusions before enabling this option on a shared screen. Pausing automatic snapshots also pauses sign-in restore.
+
 In **Automatic history**, enable lock and shutdown snapshots independently. Lock triggers a fresh capture. Shutdown, restart and sign-out save the latest filtered sample, normally refreshed every 30 seconds while ReDock runs. Look in Timeline after signing back in. The timestamp shows when the sample was taken. Pausing automatic snapshots pauses both features. Empty samples are skipped. Forced shutdowns, crashes and power loss can prevent saving. Save edits in their original applications.
 
 ### Updates
 
-Install 0.3.1 manually if you have an earlier version and cannot check for updates. ReDock checks the Cloudflare update mirror with GitHub Releases as a fallback at launch and every 12 hours, downloads newer releases into memory and verifies the signed installer and version. Choose **Install and restart** in Settings when ready. Save work first. You can turn off **Automatic updates** or check manually. The update signature is separate from Windows publisher signing. The Windows installer is still unsigned.
+Install 0.4.0 manually if your version cannot check for updates. ReDock checks the Cloudflare update mirror with GitHub Releases as a fallback at launch and every 12 hours, downloads newer releases into memory and verifies the signed installer and version. Choose **Install and restart** in Settings when ready. Save work first. You can turn off **Automatic updates** or check manually. The update signature is separate from Windows publisher signing. The Windows installer is still unsigned.
 
 The NSIS artwork lives in `apps/desktop/src-tauri/branding`. Regenerate the two bitmap assets on Windows with `./scripts/installer-art.ps1` after refreshing the application icons. The Windows integration workflow drives setup and removal in a disposable hosted VM and saves screenshots in the `wizard-review` artifact.
 
@@ -38,7 +40,9 @@ The Windows preview bundles the extension and its local host. No terminal or ID 
 
 1. In onboarding or Settings, choose **Connect Chrome**, **Connect Edge** or **Connect Brave**. ReDock detects standard installations and registers the local host under your Windows account for the selected browser.
 2. The first time, open the browser’s extension manager. Enable Developer mode, select **Load unpacked** and choose the **BrowserExtension** directory shown in ReDock. Use **Copy folder path** to paste the location in the folder picker. If an earlier preview was loaded from a ZIP, remove that older extension and load this bundled one.
-3. Wait for the connected count or choose **Test connection**. In the extension popup, choose the current window, all windows or selected tabs. Popup saves are queued until the desktop refreshes. Settings → Browser tabs controls whether tabs are included.
+3. Check the browser name and eligible tab count in Settings. In the extension popup, choose the current window, all windows or selected tabs. Popup saves are queued until the desktop refreshes. Settings → Browser tabs controls whether tabs are included.
+
+After an upgrade, reconnect the browser from Settings and reload the unpacked extension to pick up the new host and extension code. Normal disconnects are retried automatically. When restoring tabs, ReDock can launch a closed browser in a standard installation location. It waits up to 25 seconds for the original profile. If a different profile opens, switch to the original one and retry from the restore report. The updated extension identifies individual failed tabs for retry.
 
 The extension is unpublished. Users must approve loading it in each browser profile. Use the extension manager to remove it before uninstalling the desktop app. The per-user bridge files remain under `%LOCALAPPDATA%\\ReDock\\Bridge`. Developers can remove that registration with `scripts/bridge.ps1 -ExtensionId jjicpimohbjhjdpjjgdcjhcgjkjkomkl -Remove` after closing connected browsers. The desktop library is separate.
 
@@ -97,7 +101,7 @@ Serve `apps/web/dist` as static files. The public download buttons follow the la
 
 For a self-contained build, run `.\scripts\package-site.ps1` after building the NSIS installer. You can supply a custom installer path with `-Installer` or set `VITE_DOWNLOAD_URL` for a different trusted download when building the website. The website's sample windows illustrate the workflow. Desktop records are created by users or real capture.
 
-To make share links accessible to others, set the deployed website URL in desktop Settings. The default localhost address is for development. Review each public URL path and type a public name and description. Shared links use a compressed fragment with a 4,500-byte compressed limit. The file option allows up to 200 KB. A recipient can download the file and use Import on Home. No imported application is launched. Recommendations must be mapped manually by adding a trusted app. Only open links you trust.
+Public links use [ReDock](https://redock-app.pages.dev/) by default. Old localhost settings switch to the public site automatically. Custom HTTPS preview sites are supported. Regenerate any previously shared localhost links. Review each public URL path and type a public name and description. Shared links use a compressed fragment with a 4,500-byte compressed limit. The file option allows up to 200 KB. A recipient can download the file and use Import on Home. No imported application is launched. Recommendations must be mapped manually by adding a trusted app. Only open links you trust.
 
 ## Data and limitations
 

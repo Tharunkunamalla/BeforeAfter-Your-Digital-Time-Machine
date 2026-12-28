@@ -18,6 +18,18 @@ fn find(vendor:&str,exe:&str)->Option<PathBuf>{
 pub fn installed()->Value{
  json!(BROWSERS.iter().filter(|(_,v,e)|find(v,e).is_some()).map(|(n,_,_)|n).collect::<Vec<_>>())
 }
+pub fn launch(name: &str, open: &[Value]) -> Result<Value> {
+    let name = if name == "Chromium" { "Chrome" } else { name };
+    let (_, vendor, exe) = BROWSERS.iter().find(|(n, _, _)| *n == name)
+        .ok_or("Unsupported browser")?;
+    if open.iter().any(|row| Path::new(row["path"].as_str().unwrap_or(""))
+        .file_name().is_some_and(|file| file.eq_ignore_ascii_case(exe))) {
+        return Ok(false.into());
+    }
+    let browser = find(vendor, exe).ok_or("Browser unavailable")?;
+    Command::new(browser).spawn().map_err(|e| e.to_string())?;
+    Ok(true.into())
+}
 fn prepare(root:&Path,folder:&Path)->Result<PathBuf>{
  let source=root.join("Bridge/redock-host.exe");
  let extension=root.join("BrowserExtension");
@@ -63,4 +75,6 @@ fn restricted_origin_and_packaging(){
  assert_eq!(m["allowed_origins"],json!([ORIGIN]));
  assert_eq!(fs::read_to_string(out.join("redock-host.origin")).unwrap(),ORIGIN);
  assert!(connect("unlisted").is_err());
+ assert!(launch("unlisted", &[]).is_err());
+ assert_eq!(launch("Chromium", &[json!({"path":"Chrome.exe"})]).unwrap(), false);
 }

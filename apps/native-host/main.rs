@@ -25,7 +25,10 @@ fn handle(msg: Value) -> Result<Value> {
     }
     let key = format!("browser-{profile}");
     let mut state = get(&tx, &key)?;
-    let heartbeat = now().saturating_sub(state["seen"].as_u64().unwrap_or(0)) >= 15000;
+    let heartbeat = now().saturating_sub(state["seen"].as_u64().unwrap_or(0)) >= 6000;
+    if let Some(name @ ("Chrome" | "Edge" | "Brave")) = msg["browser"].as_str() {
+        state["browser"] = name.into();
+    }
     let disabled = library["prefs"]["browser"] == false;
     let clear = disabled && !state["tabs"].is_null();
     if clear {
@@ -70,12 +73,13 @@ fn handle(msg: Value) -> Result<Value> {
             state["pending"] = json!({"id":msg["id"],"name":msg["name"],"tabs":state["tabs"]});
         }
     }
-    if msg["ack"].is_object() {
+    if msg["ack"].is_object() && msg["ack"]["id"].is_string() && msg["ack"]["id"] == state["job"]["id"] {
         state["ack"] = msg["ack"].clone();
         state["job"] = Value::Null
     }
     response["job"] = state["job"].clone();
     response["captured"] = state["captured"].clone();
+    response["count"] = json!(state["tabs"].as_array().map_or(0, Vec::len));
     if heartbeat || clear || msg["tabs"].is_array() || msg["ack"].is_object() {
         put(&tx, &key, &state)?;
     }

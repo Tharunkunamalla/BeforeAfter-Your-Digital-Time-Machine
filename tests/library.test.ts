@@ -4,6 +4,7 @@ import {
   create,
   defaults,
   alternateKeys,
+  sessionEnabled,
   upsert,
   retain,
   safe,
@@ -13,6 +14,23 @@ import {
   type Resource,
 } from "../packages/model";
 import { curate, parse, encode, decode, unpack } from "../packages/share";
+
+test("session snapshots require opt-in and respect onboarding and pause", () => {
+  const p = { ...defaults, onboard: true, onLock: true };
+  assert.equal(sessionEnabled(p, "lock"), true);
+  assert.equal(sessionEnabled(p, "shutdown"), false);
+  assert.equal(sessionEnabled({ ...p, onShutdown: true }, "shutdown"), true);
+  for (const event of ["lock", "shutdown"] as const) {
+    assert.equal(
+      sessionEnabled({ ...p, onShutdown: true, paused: true }, event),
+      false,
+    );
+    assert.equal(
+      sessionEnabled({ ...p, onShutdown: true, onboard: false }, event),
+      false,
+    );
+  }
+});
 
 test("shortcut suggestions handle all five conflicts without changing defaults", () => {
   const suggested = alternateKeys(defaults.shortcuts, defaults.shortcuts);

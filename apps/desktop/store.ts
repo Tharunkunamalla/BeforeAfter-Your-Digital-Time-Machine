@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   create,
   defaults,
+  sessionEnabled,
   retain,
   different,
   upsert,
@@ -17,6 +18,9 @@ export const call = <T = any>(op: string, args: unknown = null) =>
 export const display = (mode: string) => invoke("display", { mode });
 type Result = { item: Resource; text: string; failed: boolean };
 type State = Library & {
+  updateStatus: string;
+  updateVersion?: string;
+  checking: boolean;
   icons: Record<string, string>;
   live: Resource[];
   connected: number;
@@ -34,6 +38,8 @@ type State = Library & {
   conflicts: string[];
 };
 export const use = store<State>(() => ({
+  updateStatus: "",
+  checking: false,
   items: [],
   prefs: defaults,
   collections: [],
@@ -106,6 +112,52 @@ export async function configure(p: Prefs) {
     );
   }
 }
+export async function checkUpdates() {
+  if (get().checking || get().updateVersion) return;
+  set({ checking: true, updateStatus: "Checking for updates…" });
+  try {
+    const version = await invoke<string | null>("check_update");
+    set({
+      updateVersion: version || undefined,
+      updateStatus: version
+        ? "ReDock " + version + " is ready"
+        : "You’re up to date",
+    });
+    if (version) {
+      warn("Update ready · Open Settings to install ReDock " + version);
+      feedback("Update ready", "Open Settings to install ReDock " + version);
+    }
+  } catch {
+    set({
+      updateStatus: "Couldn’t check or verify the update. Try again later.",
+    });
+  } finally {
+    set({ checking: false });
+  }
+}
+
+export async function installUpdate() {
+  if (get().busy || get().draft || get().checking) return;
+  if (
+    !confirm(
+      "Save changes first. Close ReDock and install the verified update now?",
+    )
+  )
+    return;
+  set({ checking: true });
+  try {
+    await writes;
+    await invoke("install_update");
+  } catch {
+    set({
+      updateVersion: undefined,
+      updateStatus: "Installation failed. Check for updates again.",
+    });
+  } finally {
+    set({ checking: false });
+  }
+}
+
 export async function init() {
   try {
     const data = await call<Library>("load");
@@ -115,7 +167,29 @@ export async function init() {
       prefs: { ...defaults, ...data?.prefs },
       ready: true,
     });
-    await display("home");
+    const p = get().prefs;
+    if (!p.onboard || !p.minimized || !(await call("login")))
+      await display("home");
+    const error = await call<string | null>("sessionError");
+    if (error) warn(error);
+    if (p.startup) void call("startup", true).catch(warn);
+    if (p.autoUpdates) void checkUpdates();
+    setInterval(
+      () => {
+        if (get().prefs.autoUpdates) void checkUpdates();
+      },
+      12 * 60 * 60 * 1000,
+    );
+    setInterval(() => {
+      if (
+        sessionEnabled(get().prefs, "shutdown") &&
+        !get().busy &&
+        !get().scanning
+      )
+        void refresh().catch(warn);
+    }, 30000);
+    const kept = retain(get().items, p);
+    if (kept.length !== get().items.length) await save({ items: kept });
     await configure(get().prefs);
     await refresh();
   } catch (e) {
@@ -165,7 +239,7 @@ export function refresh() {
     call<Resource[]>("scan", { folders: get().prefs.folders }),
     browsers(),
   ])
-    .then(([rows, tabs]) => {
+    .then(async ([rows, tabs]) => {
       const p = get().prefs;
       const exclude = p.exclude
         .toLowerCase()
@@ -201,6 +275,18 @@ export function refresh() {
             });
         }
       set({ live });
+      if (sessionEnabled(p, "shutdown")) {
+        await call(
+          "checkpoint",
+          live.length
+            ? {
+                ...create(live, "Before shutdown"),
+                auto: true,
+                snapshot: true,
+              }
+            : null,
+        );
+      }
       const paths = [
         ...new Set(
           [
@@ -266,9 +352,23 @@ export const spaces = () =>
     .sort((a, b) => (b.restored || b.time) - (a.restored || a.time));
 export async function action(id: string) {
   if (!get().ready) return;
+  if (id === "lock") {
+    if (!sessionEnabled(get().prefs, "lock")) return;
+    const items = await refresh();
+    if (!items.length || !sessionEnabled(get().prefs, "lock")) return;
+    const row = {
+      ...create(items, "Windows locked"),
+      auto: true,
+      snapshot: true,
+    };
+    await save({ items: retain(upsert(get().items, row), get().prefs) });
+    return;
+  }
   if (id === "pause") {
     const prefs = { ...get().prefs, paused: !get().prefs.paused };
     await save({ prefs });
+    await call("checkpoint", null);
+    if (sessionEnabled(prefs, "shutdown")) await refresh();
     warn(prefs.paused ? "Snapshots paused" : "Snapshots resumed");
     return;
   }

@@ -4,6 +4,8 @@ import {
   create,
   defaults,
   sessionEnabled,
+  loginSession,
+  previewSite,
   retain,
   different,
   upsert,
@@ -24,6 +26,7 @@ type State = Library & {
   icons: Record<string, string>;
   live: Resource[];
   connected: number;
+  profiles: { browser: string; count: number }[];
   size: number;
   notice: string;
   page: string;
@@ -46,6 +49,7 @@ export const use = store<State>(() => ({
   icons: {},
   live: [],
   connected: 0,
+  profiles: [],
   size: 0,
   notice: "",
   page: "Home",
@@ -160,16 +164,20 @@ export async function installUpdate() {
 
 export async function init() {
   try {
-    const data = await call<Library>("load");
+    const data = await call<Library & { recoveredId?: string }>("load");
     set({
       items: data?.items ?? [],
       collections: data?.collections ?? [],
-      prefs: { ...defaults, ...data?.prefs },
+      prefs: {
+        ...defaults,
+        ...data?.prefs,
+        site: previewSite(data?.prefs?.site),
+      },
       ready: true,
     });
     const p = get().prefs;
-    if (!p.onboard || !p.minimized || !(await call("login")))
-      await display("home");
+    const login = await call<boolean>("login");
+    if (!p.onboard || !p.minimized || !login) await display("home");
     const error = await call<string | null>("sessionError");
     if (error) warn(error);
     if (p.startup) void call("startup", true).catch(warn);
@@ -191,6 +199,8 @@ export async function init() {
     const kept = retain(get().items, p);
     if (kept.length !== get().items.length) await save({ items: kept });
     await configure(get().prefs);
+    const previous = loginSession(p, login, kept, data?.recoveredId);
+    if (previous) await restore(previous, previous.items, "Merge");
     await refresh();
   } catch (e) {
     warn(e);
@@ -199,11 +209,18 @@ export async function init() {
   }
 }
 type Profile = {
+  browser?: string;
   seen: number;
   captured: number;
   tabs?: Resource[];
   pending?: { id: string; name: string; tabs: Resource[] };
-  ack?: { id: string; opened: number; failed: number; skipped: number };
+  ack?: {
+    id: string;
+    opened: number;
+    failed: number;
+    skipped: number;
+    failedIndices?: number[];
+  };
 };
 export async function browsers() {
   const { profiles, size } = await call<{
@@ -211,9 +228,17 @@ export async function browsers() {
     size: number;
   }>("browser");
   const online = Object.values(profiles).filter(
-    (p) => Date.now() - p.seen < 60000,
+    (p) => Date.now() - p.seen < 20000,
   );
-  set({ size, connected: online.length });
+  set({
+    size,
+    connected: online.length,
+    profiles: online.map((p) => ({
+      browser: p.browser || p.tabs?.[0]?.browser || "Chromium",
+      count:
+        p.tabs?.filter((t) => tabUrl(t.path, get().prefs.domains)).length || 0,
+    })),
+  });
   let items = get().items;
   const consumed: string[] = [];
   for (const [key, p] of Object.entries(profiles)) {
@@ -404,6 +429,33 @@ export function cancel() {
 }
 const wait = (n: number) => new Promise((r) => setTimeout(r, n));
 async function tabJob(profile: string, items: Resource[], reuse: boolean) {
+  if (!get().prefs.browser)
+    throw Error("Enable browser tabs in Settings before retrying");
+  const browser = items[0].browser;
+  const current = async () =>
+    (await call("browser")).profiles["browser-" + profile] as
+      Profile | undefined;
+  if (browser) {
+    const launched = await call<boolean>("openBrowser", browser);
+    const began = Date.now();
+    while (true) {
+      const state = await current();
+      if (
+        state &&
+        Date.now() - state.seen < 20000 &&
+        (!launched || state.seen >= began - 1000)
+      )
+        break;
+      if (cancelled || Date.now() - began > 25000)
+        throw Error(
+          "Open the original " +
+            browser +
+            " profile with ReDock enabled, then retry",
+        );
+      await wait(750);
+    }
+  }
+  if (cancelled) throw Error("Cancelled");
   const id = crypto.randomUUID();
   await call("queue", {
     profile,
@@ -414,9 +466,8 @@ async function tabJob(profile: string, items: Resource[], reuse: boolean) {
   });
   for (let i = 0; i < 20; i++) {
     await wait(800);
-    const r = (await call("browser")).profiles["browser-" + profile]?.ack;
-    if (r?.id === id)
-      return r as { opened: number; failed: number; skipped: number };
+    const r = (await current())?.ack;
+    if (r?.id === id) return r;
   }
   throw Error("Browser did not confirm · check tabs before retrying");
 }
@@ -450,6 +501,26 @@ export async function restore(space: Space, items: Resource[], mode: string) {
           );
           try {
             const r = await tabJob(item.profile, group, prefs.reuse);
+            if (r.failed) {
+              const indices = new Set(r.failedIndices);
+              const precise =
+                indices.size === r.failed &&
+                [...indices].every(
+                  (i) => Number.isInteger(i) && i >= 0 && i < group.length,
+                );
+              group.forEach((tab, i) => {
+                if (!precise || indices.has(i))
+                  report(
+                    tab,
+                    precise
+                      ? "Tab or group could not be restored"
+                      : "Unconfirmed · check open tabs before retrying",
+                    true,
+                  );
+                else report(tab, "Restored or already open");
+              });
+              continue;
+            }
             report(
               { ...item, name: group.length + " browser tabs" },
               r.opened +

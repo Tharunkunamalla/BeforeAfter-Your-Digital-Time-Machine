@@ -5,6 +5,8 @@ import {
   defaults,
   alternateKeys,
   sessionEnabled,
+  loginSession,
+  previewSite,
   upsert,
   retain,
   safe,
@@ -14,6 +16,46 @@ import {
   type Resource,
 } from "../packages/model";
 import { curate, parse, encode, decode, unpack } from "../packages/share";
+
+test("upgrade legacy share hosts without replacing custom HTTPS sites", () => {
+  for (const host of [
+    "http://localhost:5173/",
+    "https://beforeafter-app.pages.dev/",
+    "javascript:alert(1)",
+    "https://me:pw@test.example/",
+  ])
+    assert.equal(previewSite(host), "https://redock-app.pages.dev/");
+  assert.equal(
+    previewSite("https://example.org/app/?secret=hidden#old"),
+    "https://example.org/app/",
+  );
+});
+
+test("only a recovered shutdown snapshot is eligible for opt-in login restore", () => {
+  const p = {
+    ...defaults,
+    startup: true,
+    onShutdown: true,
+    resumeAtLogin: true,
+    onboard: true,
+  };
+  const s = {
+    ...create([{ kind: "Folder", name: "QA", path: "C:\\QA" }]),
+    snapshot: true,
+    auto: true,
+  };
+  assert.equal(loginSession(p, true, [s], s.id), s);
+  assert.equal(loginSession(p, false, [s], s.id), undefined);
+  assert.equal(loginSession(p, true, [s]), undefined);
+  for (const flag of [
+    { paused: true },
+    { resumeAtLogin: false },
+    { onShutdown: false },
+    { startup: false },
+  ])
+    assert.equal(loginSession({ ...p, ...flag }, true, [s], s.id), undefined);
+  assert.equal(loginSession(p, true, [{ ...s, trash: true }], s.id), undefined);
+});
 
 test("session snapshots require opt-in and respect onboarding and pause", () => {
   const p = { ...defaults, onboard: true, onLock: true };

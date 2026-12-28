@@ -6,12 +6,15 @@ mod library;
 mod restore;
 mod storage;
 mod feedback;
+mod lifecycle;
+mod updates;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use storage::*;
 use tauri::{menu::MenuBuilder, tray::TrayIconBuilder, AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 static TRAY: AtomicBool = AtomicBool::new(true);
+static SESSION_ERROR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 static PALETTE: AtomicBool = AtomicBool::new(false);
 fn action(app: &AppHandle, id: &str) {
     if let Some(w) = app.get_webview_window("main") {
@@ -88,6 +91,16 @@ async fn display(app: AppHandle, mode: String) {
 }
 fn run(op: &str, args: Value) -> Result<Value> {
     match op {
+        "sessionError" => return Ok(json!(SESSION_ERROR.get())),
+        "login" => return Ok(std::env::args_os().any(|arg| arg == "--login").into()),
+        "startup" => {
+            lifecycle::startup(args.as_bool().ok_or("Invalid startup setting")?)?;
+            return Ok(Value::Null);
+        }
+        "checkpoint" => {
+            lifecycle::cache(args);
+            return Ok(Value::Null);
+        }
         "browsers" => return Ok(bridge::installed()),
         "connect" => return bridge::connect(args.as_str().unwrap_or("")),
         "icons" => return icons::icons(args),
@@ -147,7 +160,7 @@ fn run(op: &str, args: Value) -> Result<Value> {
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
         .map_err(|e| e.to_string())?;
     let result = match op {
-        "load" => library::load(&tx)?,
+        "load" => lifecycle::recover(&tx)?,
         "save" => {
             library::save(&tx, &args["data"])?;
             if let Some(keys) = args["consumed"].as_array() {
@@ -205,6 +218,8 @@ fn run(op: &str, args: Value) -> Result<Value> {
             Value::Null
         }
         "erase" => {
+            lifecycle::startup(false)?;
+            lifecycle::cache(Value::Null);
             tx.execute("DELETE FROM records", [])
                 .map_err(|e| e.to_string())?;
             Value::Null
@@ -222,12 +237,16 @@ async fn native(op: String, args: Value) -> Result<Value> {
 }
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             action(app, "Home")
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![native, configure, display, feedback::notify, feedback::present, feedback::dismiss])
+        .invoke_handler(tauri::generate_handler![native, configure, display, feedback::notify, feedback::present, feedback::dismiss, updates::check_update, updates::install_update])
         .setup(|app| {
+            if let Err(message) = lifecycle::attach(app.get_webview_window("main").unwrap()) {
+                let _ = SESSION_ERROR.set(message);
+            }
             let menu = MenuBuilder::new(app)
                 .text("Home", "Open ReDock")
                 .text("capture", "Capture workspace")

@@ -41,8 +41,11 @@ pub fn recover(conn: &rusqlite::Connection) -> Result<Value> {
     if !pending.is_null() {
         if let Some(items) = data["items"].as_array_mut() {
             if !items.iter().any(|item| item["id"] == pending["id"]) {
+                let recovered = pending["id"].clone();
                 items.insert(0, pending);
                 library::save(conn, &data)?;
+                // Only this load may offer the newly recovered session at login.
+                data["recoveredId"] = recovered;
             }
         }
         conn.execute("DELETE FROM records WHERE id='shutdown'", []).map_err(|e| e.to_string())?;
@@ -110,5 +113,8 @@ fn shutdown_recovered_once_without_overwriting_library() {
     let data = recover(&conn).unwrap();
     assert_eq!(data["items"][0],row);
     assert_eq!(data["items"][1]["name"],"Manual");
-    assert_eq!(recover(&conn).unwrap(),data);
+    assert_eq!(data["recoveredId"],row["id"]);
+    let again = recover(&conn).unwrap();
+    assert!(again["recoveredId"].is_null());
+    assert_eq!(again["items"],data["items"]);
 }

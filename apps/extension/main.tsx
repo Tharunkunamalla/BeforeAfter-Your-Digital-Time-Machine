@@ -8,6 +8,7 @@ function Popup() {
     [id, target] = useState(""),
     [name, edit] = useState("Browser session"),
     [time, stamp] = useState(0);
+  const [count, setCount] = useState<number>();
   async function connect(save = false) {
     try {
       const r = await chrome.runtime.sendMessage({ save, scope, id, name });
@@ -21,7 +22,9 @@ function Popup() {
       );
       options(r.workspaces);
       stamp(r.captured);
+      setCount(r.count);
     } catch (e) {
+      setCount(undefined);
       set(String(e));
     }
   }
@@ -35,6 +38,11 @@ function Popup() {
         ReDock
       </header>
       <small>{status}</small>
+      {count !== undefined && (
+        <small>
+          {count} eligible {count === 1 ? "tab" : "tabs"} captured
+        </small>
+      )}
       <h2>Save browser tabs</h2>
       <select
         aria-label="Tabs"

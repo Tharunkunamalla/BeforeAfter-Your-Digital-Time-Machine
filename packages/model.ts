@@ -81,6 +81,11 @@ export const defaults = {
   limit: 100,
   paused: false,
   tray: true,
+  startup: false,
+  minimized: false,
+  autoUpdates: true,
+  onLock: false,
+  onShutdown: false,
   notifications: true,
   sounds: true,
   compact: false,
@@ -96,6 +101,9 @@ export const defaults = {
   site: "http://localhost:5173/",
 };
 export type Prefs = typeof defaults;
+export function sessionEnabled(p: Prefs, event: "lock" | "shutdown") {
+  return p.onboard && !p.paused && (event === "lock" ? p.onLock : p.onShutdown);
+}
 export function alternateKeys(keys: string[], unavailable: string[]) {
   const used = new Set([...keys, ...unavailable]);
   return keys.map((key) => {

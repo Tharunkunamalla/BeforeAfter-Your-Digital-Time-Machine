@@ -38,4 +38,11 @@ $manifest = @{
     }
 }
 [IO.File]::WriteAllText((Join-Path $OutputDirectory 'latest.json'), ($manifest | ConvertTo-Json -Depth 4))
+$mirror = Join-Path $OutputDirectory 'mirror'
+$versionDir = Join-Path $mirror "v$version"
+New-Item -ItemType Directory -Path $versionDir -Force | Out-Null
+Copy-Item -LiteralPath $asset -Destination $versionDir
+$manifest.platforms.'windows-x86_64'.url = "https://redock-updates.pages.dev/v$version/ReDock-setup.exe"
+[IO.File]::WriteAllText((Join-Path $mirror 'latest.json'), ($manifest | ConvertTo-Json -Depth 4))
+[IO.File]::WriteAllText((Join-Path $mirror '_headers'), "/latest.json`n  Cache-Control: no-store`n")
 Get-FileHash -LiteralPath $asset -Algorithm SHA256

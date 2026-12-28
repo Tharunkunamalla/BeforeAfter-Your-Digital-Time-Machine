@@ -465,7 +465,7 @@ export function Settings() {
       </section>
       <Connect />
       <section>
-        <h3>ReDock · 0.3.0</h3>
+        <h3>ReDock · 0.3.1</h3>
         <label>
           Automatic updates
           <input

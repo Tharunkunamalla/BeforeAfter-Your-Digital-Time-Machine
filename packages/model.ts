@@ -82,6 +82,7 @@ export const defaults = {
   paused: false,
   tray: true,
   startup: false,
+  resumeAtLogin: false,
   minimized: false,
   autoUpdates: true,
   onLock: false,
@@ -98,9 +99,47 @@ export const defaults = {
     "Ctrl+Alt+Q",
   ],
   onboard: false,
-  site: "http://localhost:5173/",
+  site: "https://redock-app.pages.dev/",
 };
 export type Prefs = typeof defaults;
+export function previewSite(value?: string) {
+  const url = safe(value?.trim() || "");
+  if (
+    !url ||
+    url.protocol !== "https:" ||
+    /^(localhost|127\..*|\[::1\]|beforeafter-(app|dis)\.pages\.dev)$/.test(
+      url.hostname,
+    )
+  )
+    return defaults.site;
+  url.search = "";
+  url.hash = "";
+  return url.href;
+}
+export function loginSession(
+  p: Prefs,
+  login: boolean,
+  items: Space[],
+  recoveredId?: string,
+) {
+  if (
+    !login ||
+    !p.startup ||
+    !p.resumeAtLogin ||
+    !sessionEnabled(p, "shutdown") ||
+    !recoveredId
+  )
+    return;
+  return items.find(
+    (s) =>
+      s.id === recoveredId &&
+      s.auto &&
+      s.snapshot &&
+      !s.trash &&
+      !s.archive &&
+      s.items.length,
+  );
+}
 export function sessionEnabled(p: Prefs, event: "lock" | "shutdown") {
   return p.onboard && !p.paused && (event === "lock" ? p.onLock : p.onShutdown);
 }

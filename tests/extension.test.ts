@@ -43,6 +43,8 @@ test("Chromium adapter filters private tabs, restores groups in order and handle
     ],
   };
   let fail = false;
+  let tick: () => void = () => {};
+  let connects = 0;
   const chrome = {
     storage: {
       local: { get: async () => ({ profile: "123" }), set: async () => {} },
@@ -54,26 +56,29 @@ test("Chromium adapter filters private tabs, restores groups in order and handle
           request = fn;
         },
       },
-      connectNative: () => ({
-        onMessage: {
-          addListener(fn: typeof reply) {
-            reply = fn;
+      connectNative: () => {
+        connects++;
+        return {
+          onMessage: {
+            addListener(fn: typeof reply) {
+              reply = fn;
+            },
           },
-        },
-        onDisconnect: {
-          addListener(fn: typeof disconnect) {
-            disconnect = fn;
+          onDisconnect: {
+            addListener(fn: typeof disconnect) {
+              disconnect = fn;
+            },
           },
-        },
-        postMessage(msg: unknown) {
-          messages.push(msg);
-          queueMicrotask(() =>
-            fail
-              ? disconnect()
-              : reply({ enabled: true, domains: "blocked.test", job }),
-          );
-        },
-      }),
+          postMessage(msg: unknown) {
+            messages.push(msg);
+            queueMicrotask(() =>
+              fail
+                ? disconnect()
+                : reply({ enabled: true, domains: "blocked.test", job }),
+            );
+          },
+        };
+      },
     },
     tabs: {
       ...events,
@@ -105,7 +110,9 @@ test("Chromium adapter filters private tabs, restores groups in order and handle
     chrome,
     navigator: { userAgent: "Chromium" },
     URL,
-    setInterval() {},
+    setInterval(fn: () => void) {
+      tick = fn;
+    },
   });
   await setImmediate();
   assert.deepEqual(
@@ -123,10 +130,16 @@ test("Chromium adapter filters private tabs, restores groups in order and handle
     opened: 2,
     skipped: 1,
     failed: 1,
+    failedIndices: [1],
   });
   fail = true;
   const result = await new Promise<any>((resolve) =>
     request({}, null, resolve),
   );
   assert.match(result.error, /disconnected/);
+  fail = false;
+  tick();
+  await setImmediate();
+  assert.equal(connects, 2);
+  assert.equal(messages.at(-1).browser, "Chrome");
 });

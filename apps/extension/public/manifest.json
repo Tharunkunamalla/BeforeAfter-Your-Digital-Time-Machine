@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReDock",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Save and reopen your workspace tabs with the local ReDock desktop app.",
   "permissions": [
     "tabs",

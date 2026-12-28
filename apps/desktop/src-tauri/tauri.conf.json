@@ -1,9 +1,12 @@
 {
   "productName": "ReDock",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "plugins": {
     "updater": {
-      "endpoints": ["https://github.com/Tharunkunamalla/ReDock/releases/latest/download/latest.json"],
+      "endpoints": [
+        "https://redock-updates.pages.dev/latest.json",
+        "https://github.com/Tharunkunamalla/ReDock/releases/latest/download/latest.json"
+      ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZEN0MxM0RFRkYxNDRCRDEKUldUUlN4VC8zaE44YldJSGFWczhjYUpyNnZDQkIrd0RVNXhuTVcwaStYR2pnWmY1ejF2aU44OHMK",
       "requireSignedVersion": true,
       "windows": { "installMode": "passive" }

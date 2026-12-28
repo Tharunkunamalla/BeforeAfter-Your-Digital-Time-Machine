@@ -9,6 +9,8 @@ import {
   action,
   warn,
   feedback,
+  checkUpdates,
+  installUpdate,
 } from "./store";
 import { Modal } from "./dialogs";
 import logo from "../../logo.svg";
@@ -177,7 +179,16 @@ export function Welcome() {
   );
 }
 export function Settings() {
-  const { prefs, items, size, conflicts } = use(),
+  const {
+      prefs,
+      items,
+      size,
+      conflicts,
+      checking,
+      updateStatus,
+      updateVersion,
+      busy,
+    } = use(),
     [p, change] = useState(prefs);
   const patch = (v: Partial<Prefs>) => change({ ...p, ...v });
   const checks = {
@@ -216,7 +227,17 @@ export function Settings() {
     const keys = p.shortcuts.filter(Boolean);
     if (new Set(keys).size !== keys.length)
       return warn("Choose a different shortcut for each action");
-    await save({ prefs: p });
+    try {
+      if (p.startup !== prefs.startup) await call("startup", p.startup);
+      await call("checkpoint", null);
+      await save({ prefs: p });
+    } catch (error) {
+      if (p.startup !== prefs.startup)
+        await call("startup", prefs.startup).catch(warn);
+      use.setState({ prefs });
+      return warn("Could not save preferences · " + String(error));
+    }
+    if (p.autoUpdates && !prefs.autoUpdates) void checkUpdates();
     warn("Preferences saved");
     await configure(p);
     await refresh();
@@ -260,6 +281,27 @@ export function Settings() {
         </label>
       </section>
       <section>
+        <h3>Windows startup</h3>
+        <label>
+          Launch at sign-in
+          <input
+            type="checkbox"
+            checked={p.startup}
+            onChange={(e) => patch({ startup: e.target.checked })}
+          />
+        </label>
+        <label>
+          Start minimized in the tray
+          <input
+            type="checkbox"
+            disabled={!p.startup}
+            checked={p.startup && p.minimized}
+            onChange={(e) => patch({ minimized: e.target.checked })}
+          />
+        </label>
+        <small>Opening ReDock yourself always shows the main window.</small>
+      </section>
+      <section>
         <h3>Capture and restore</h3>
         {Object.entries(checks).map(([key, label]) => (
           <label key={key}>
@@ -277,6 +319,27 @@ export function Settings() {
       </section>
       <section>
         <h3>Automatic history</h3>
+        <label>
+          Snapshot when Windows locks
+          <input
+            type="checkbox"
+            checked={p.onLock}
+            onChange={(e) => patch({ onLock: e.target.checked })}
+          />
+        </label>
+        <label>
+          Snapshot before shutdown or sign-out
+          <input
+            type="checkbox"
+            checked={p.onShutdown}
+            onChange={(e) => patch({ onShutdown: e.target.checked })}
+          />
+        </label>
+        <small>
+          Shutdown saves the most recent background scan, normally refreshed
+          every 30 seconds. ReDock must be running. Pausing automatic snapshots
+          stops both options.
+        </small>
         {field("minutes", "Interval in minutes · 0 disables", true)}
         {field("days", "Keep days", true)}
         {field("limit", "Automatic history budget in MB", true)}
@@ -402,7 +465,33 @@ export function Settings() {
       </section>
       <Connect />
       <section>
-        <h3>ReDock · 0.2.1</h3>
+        <h3>ReDock · 0.3.0</h3>
+        <label>
+          Automatic updates
+          <input
+            type="checkbox"
+            checked={p.autoUpdates}
+            onChange={(e) => patch({ autoUpdates: e.target.checked })}
+          />
+        </label>
+        <small>
+          Check at launch and every 12 hours. Download verified updates
+          automatically and choose when to restart.
+        </small>
+        <p role="status">{updateStatus}</p>
+        {updateVersion ? (
+          <button
+            disabled={busy || checking}
+            className="primary"
+            onClick={installUpdate}
+          >
+            Install and restart
+          </button>
+        ) : (
+          <button disabled={checking} onClick={checkUpdates}>
+            Check for updates
+          </button>
+        )}
         <p>Local SQLite library · {(size / 1048576).toFixed(2)} MB</p>
         <button
           onClick={async () => {

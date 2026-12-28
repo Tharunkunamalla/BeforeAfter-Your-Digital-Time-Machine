@@ -16,7 +16,10 @@ pub async fn check_update(app: AppHandle) -> Result<Option<String>, String> {
     };
     let version = update.version.clone();
     let expected = format!("https://github.com/Tharunkunamalla/ReDock/releases/download/v{version}/ReDock-setup.exe");
-    if update.download_url.as_str() != expected { return Err("Unexpected update URL".into()); }
+    let mirror = format!("https://redock-updates.pages.dev/v{version}/ReDock-setup.exe");
+    if update.download_url.as_str() != expected && update.download_url.as_str() != mirror {
+        return Err("Unexpected update URL".into());
+    }
     let bytes = update.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
     *READY.lock().unwrap() = Some((update, bytes));
     Ok(Some(version))

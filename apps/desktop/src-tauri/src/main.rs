@@ -103,6 +103,7 @@ fn run(op: &str, args: Value) -> Result<Value> {
         }
         "browsers" => return Ok(bridge::installed()),
         "connect" => return bridge::connect(args.as_str().unwrap_or("")),
+        "openBrowser" => return bridge::launch(args.as_str().unwrap_or(""), &capture::scan(false)?),
         "icons" => return icons::icons(args),
         "scan" => return capture::scan(args["folders"] != false).map(Value::Array),
         "restore" => {

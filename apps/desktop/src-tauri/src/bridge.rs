@@ -23,7 +23,7 @@ pub fn launch(name: &str, open: &[Value]) -> Result<Value> {
     let (_, vendor, exe) = BROWSERS.iter().find(|(n, _, _)| *n == name)
         .ok_or("Unsupported browser")?;
     if open.iter().any(|row| Path::new(row["path"].as_str().unwrap_or(""))
-        .file_name().is_some_and(|file| file.eq_ignore_ascii_case(exe))) {
+        .file_name().and_then(|file|file.to_str()).is_some_and(|file| file.eq_ignore_ascii_case(exe))) {
         return Ok(false.into());
     }
     let browser = find(vendor, exe).ok_or("Browser unavailable")?;

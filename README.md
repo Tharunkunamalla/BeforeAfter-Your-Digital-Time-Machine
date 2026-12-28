@@ -18,7 +18,17 @@ Upgrading from BeforeAfter? Quit the previous app first. ReDock uses your existi
 
 ### Setup and removal
 
-Use the 0.2.1 setup executable for the ReDock-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
+Use the 0.3.0 setup executable for the ReDock-branded install and uninstall wizards. An older installation may show its original removal screen during the upgrade. MSI uses the standard Windows Installer interface.
+
+### Startup and session snapshots
+
+In **Settings → Windows startup**, enable **Launch at sign-in** and optionally **Start minimized in the tray**. Choose **Save changes**. Opening ReDock manually still shows its window.
+
+In **Automatic history**, enable lock and shutdown snapshots independently. Lock triggers a fresh capture. Shutdown, restart and sign-out save the latest filtered sample, normally refreshed every 30 seconds while ReDock runs. Look in Timeline after signing back in. The timestamp shows when the sample was taken. Pausing automatic snapshots pauses both features. Empty samples are skipped. Forced shutdowns, crashes and power loss can prevent saving. Save edits in their original applications.
+
+### Updates
+
+Install 0.3.0 manually if you have an earlier version. ReDock checks GitHub Releases at launch and every 12 hours, downloads newer releases into memory and verifies the signed installer and version. Choose **Install and restart** in Settings when ready. Save work first. You can turn off **Automatic updates** or check manually. The update signature is separate from Windows publisher signing. The Windows installer is still unsigned.
 
 The NSIS artwork lives in `apps/desktop/src-tauri/branding`. Regenerate the two bitmap assets on Windows with `./scripts/installer-art.ps1` after refreshing the application icons. The Windows integration workflow drives setup and removal in a disposable hosted VM and saves screenshots in the `wizard-review` artifact.
 
@@ -83,7 +93,7 @@ The optional Windows smoke test requires playwright-core on the Node module path
 
 ## Website and sharing
 
-Serve `apps/web/dist` as static files. The public download buttons follow the latest GitHub release. Attach the tested Windows x64 installer as `ReDock-setup.exe` to each new release before marking it latest. The website then picks up the new version without a redeploy.
+Serve `apps/web/dist` as static files. The public download buttons follow the latest GitHub release. For each Windows release, run `scripts/sign-update.ps1` with the tested versioned NSIS installer, the private signing key path and a separate output directory. The script expects the matching public key and Windows-protected password alongside the private key. Keep private credentials outside the repository. Publish `ReDock-setup.exe`, `ReDock-setup.exe.sig` and `latest.json` together under the corresponding version tag before marking it latest. The website then picks up the new version without a redeploy.
 
 For a self-contained build, run `.\scripts\package-site.ps1` after building the NSIS installer. You can supply a custom installer path with `-Installer` or set `VITE_DOWNLOAD_URL` for a different trusted download when building the website. The website's sample windows illustrate the workflow. Desktop records are created by users or real capture.
 

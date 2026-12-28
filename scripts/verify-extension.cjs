@@ -43,14 +43,19 @@ async function verify() {
     file,
     "/f",
   ]);
-  const context = await chromium.launchPersistentContext("", {
-    channel: "chromium",
-    headless: true,
-    args: [
-      "--disable-extensions-except=" + extension,
-      "--load-extension=" + extension,
-    ],
-  });
+  const profileDir = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "redock-profile-"),
+  );
+  const launch = () =>
+    chromium.launchPersistentContext(profileDir, {
+      channel: "chromium",
+      headless: true,
+      args: [
+        "--disable-extensions-except=" + extension,
+        "--load-extension=" + extension,
+      ],
+    });
+  let context = await launch();
   try {
     const worker =
       context.serviceWorkers()[0] ||
@@ -75,6 +80,23 @@ async function verify() {
     await popup.locator("select").first().selectOption("all");
     await popup.getByText("Save tabs", { exact: true }).click();
     await popup.getByText(/Queued locally/).waitFor({ timeout: 8000 });
+    await popup.getByText(/1 eligible tab captured/).waitFor({ timeout: 8000 });
+    const profile = await worker.evaluate(
+      async () => (await chrome.storage.local.get("profile")).profile,
+    );
+    await context.close();
+    execFileSync(path.join(root, "bridge-check.exe"), [profile], {
+      stdio: "inherit",
+    });
+    context = await launch();
+    const restored = () =>
+      context.pages().some((p) => p.url() === "https://example.org/fixture");
+    for (let i = 0; i < 40 && !restored(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.ok(restored(), "Missing saved tab after Chromium restart");
+    console.log(
+      "Chromium profile reconnected and restored saved tab after restart",
+    );
     console.log(
       "Production browser detection, HKCU registration, native messaging and live tab capture passed",
     );

@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { alternateKeys, defaults, type Prefs } from "../../packages/model";
+import {
+  alternateKeys,
+  defaults,
+  previewSite,
+  type Prefs,
+} from "../../packages/model";
 import {
   use,
   save,
@@ -10,11 +15,14 @@ import {
   warn,
   feedback,
   checkUpdates,
+  browsers,
   installUpdate,
 } from "./store";
 import { Modal } from "./dialogs";
 import logo from "../../logo.svg";
 function Connect() {
+  const profiles = use((s) => s.profiles);
+  const [selected, select] = useState("");
   const n = use((s) => s.connected),
     [available, detect] = useState<string[]>(),
     [folder, show] = useState(""),
@@ -23,16 +31,17 @@ function Connect() {
     call<string[]>("browsers").then(detect).catch(warn);
   }, []);
   useEffect(() => {
-    if (!folder || n) return;
     const timer = setInterval(() => {
-      if (!use.getState().scanning) refresh().catch(warn);
+      if (!use.getState().scanning && !use.getState().busy)
+        browsers().catch(warn);
     }, 5000);
     return () => clearInterval(timer);
-  }, [folder, n]);
+  }, []);
   async function connect(browser: string) {
     working(true);
     try {
       const path = await call<string>("connect", browser);
+      select(browser);
       show(path);
       await refresh();
     } finally {
@@ -42,6 +51,12 @@ function Connect() {
   return (
     <section className="browser-connect">
       <h3>Browser tabs · {n ? n + " connected" : "Not connected"}</h3>
+      {profiles.map(({ browser, count }, i) => (
+        <small key={i}>
+          {browser === "Chromium" ? "Chrome" : browser} · {count} eligible{" "}
+          {count === 1 ? "tab" : "tabs"}
+        </small>
+      ))}
       <p>
         Bring back tabs, pinned sites and groups. Eligible addresses are cached
         on this computer. Private tabs stay out.
@@ -64,31 +79,35 @@ function Connect() {
           Chrome, Edge or Brave.
         </small>
       )}
-      {folder && !n && (
-        <div className="guide">
-          <b>Finish once in your browser</b>
-          <p>
-            Open Extensions → Manage extensions. Turn on Developer mode, choose
-            Load unpacked and select the folder below. If already installed,
-            reload ReDock.
-          </p>
-          <input
-            aria-label="Extension folder"
-            readOnly
-            value={folder}
-            onFocus={(e) => e.target.select()}
-          />
-          <button
-            onClick={async () => {
-              await navigator.clipboard.writeText(folder);
-              warn("Folder path copied");
-            }}
-          >
-            Copy folder path
-          </button>
-          <small>Waiting for the browser…</small>
-        </div>
-      )}
+      {folder &&
+        !profiles.some(
+          (p) => (p.browser === "Chromium" ? "Chrome" : p.browser) === selected,
+        ) && (
+          <div className="guide">
+            <b>Finish once in {selected}</b>
+            <p>
+              Copy the folder path below. In the Extensions tab, turn on
+              Developer mode, choose Load unpacked, paste the path and click
+              Select Folder. If already installed, reload ReDock. This page
+              checks the connection automatically.
+            </p>
+            <input
+              aria-label="Extension folder"
+              readOnly
+              value={folder}
+              onFocus={(e) => e.target.select()}
+            />
+            <button
+              onClick={async () => {
+                await navigator.clipboard.writeText(folder);
+                warn("Folder path copied");
+              }}
+            >
+              Copy folder path
+            </button>
+            <small>Waiting for the browser…</small>
+          </div>
+        )}
       <button
         onClick={async () => {
           await refresh();
@@ -227,10 +246,17 @@ export function Settings() {
     const keys = p.shortcuts.filter(Boolean);
     if (new Set(keys).size !== keys.length)
       return warn("Choose a different shortcut for each action");
+    if (
+      previewSite(p.site) === defaults.site &&
+      p.site.trim().replace(/\/$/, "") !== defaults.site.slice(0, -1)
+    )
+      return warn(
+        "Use the default share site or enter a valid public HTTPS URL",
+      );
     try {
       if (p.startup !== prefs.startup) await call("startup", p.startup);
       await call("checkpoint", null);
-      await save({ prefs: p });
+      await save({ prefs: { ...p, site: previewSite(p.site) } });
     } catch (error) {
       if (p.startup !== prefs.startup)
         await call("startup", prefs.startup).catch(warn);
@@ -287,7 +313,12 @@ export function Settings() {
           <input
             type="checkbox"
             checked={p.startup}
-            onChange={(e) => patch({ startup: e.target.checked })}
+            onChange={(e) =>
+              patch({
+                startup: e.target.checked,
+                resumeAtLogin: p.resumeAtLogin && e.target.checked,
+              })
+            }
           />
         </label>
         <label>
@@ -300,6 +331,25 @@ export function Settings() {
           />
         </label>
         <small>Opening ReDock yourself always shows the main window.</small>
+        <label>
+          Restore previous session at sign-in
+          <input
+            type="checkbox"
+            checked={p.resumeAtLogin}
+            onChange={(e) =>
+              patch(
+                e.target.checked
+                  ? { resumeAtLogin: true, startup: true, onShutdown: true }
+                  : { resumeAtLogin: false },
+              )
+            }
+          />
+        </label>
+        <small>
+          Enabling this also turns on sign-in launch and shutdown snapshots.
+          ReDock reopens supported items from the last shutdown once, alongside
+          existing windows. Pausing automatic snapshots pauses this feature.
+        </small>
       </section>
       <section>
         <h3>Capture and restore</h3>
@@ -316,6 +366,9 @@ export function Settings() {
         {field("exclude", "Excluded app names, comma separated")}
         {field("domains", "Excluded web domains, comma separated")}
         {field("site", "Share preview site URL")}
+        <button onClick={() => patch({ site: defaults.site })}>
+          Use ReDock public site
+        </button>
       </section>
       <section>
         <h3>Automatic history</h3>
@@ -332,7 +385,12 @@ export function Settings() {
           <input
             type="checkbox"
             checked={p.onShutdown}
-            onChange={(e) => patch({ onShutdown: e.target.checked })}
+            onChange={(e) =>
+              patch({
+                onShutdown: e.target.checked,
+                resumeAtLogin: p.resumeAtLogin && e.target.checked,
+              })
+            }
           />
         </label>
         <small>
@@ -465,7 +523,7 @@ export function Settings() {
       </section>
       <Connect />
       <section>
-        <h3>ReDock · 0.3.1</h3>
+        <h3>ReDock · 0.4.0</h3>
         <label>
           Automatic updates
           <input

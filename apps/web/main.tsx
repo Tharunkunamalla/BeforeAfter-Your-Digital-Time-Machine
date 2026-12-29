@@ -6,6 +6,9 @@ import {
   ArrowUpRight,
   ArrowUp,
   GitPullRequest,
+  CodeXml,
+  BookOpen,
+  Gamepad2,
   ArrowDown,
   Sun,
   Moon,
@@ -25,6 +28,7 @@ import { decode, type Portable } from "../../packages/share";
 import logo from "../../logo.svg";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
+import "./levels.css";
 import { ScrollCards } from "./ScrollCards";
 const repo =
   "https://github.com/Tharunkunamalla/ReDock";
@@ -163,25 +167,35 @@ function Landing() {
     [mode, change] = useState(0),
     [index, expand] = useState(0);
   const timeline = useRef<HTMLElement>(null);
+  const track = useRef<ScrollTrigger | null>(null);
+  function selectLevel(i: number) {
+    const trigger = track.current;
+    if (trigger?.isActive) {
+      window.scrollTo({top: trigger.start + (trigger.end - trigger.start) * i / 2, behavior: "instant"});
+    }
+    timeline.current?.style.setProperty("--progress", String(i / 2));
+    change(i);
+  }
   useLayoutEffect(() => {
     const section = timeline.current!;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      let last = -1;
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: "center center",
         end: () => "+=" + window.innerHeight * 1.65,
         pin: true,
         onUpdate({ progress }) {
-          const next = Math.round(progress * (modes.length - 1));
-          if (last !== next) {
-            last = next;
-            change(next);
-          }
+          section.style.setProperty("--progress", String(progress));
+          change(Math.round(progress * (modes.length - 1)));
         },
       });
-      document.fonts.ready.then(() => trigger.refresh());
+      track.current = trigger;
+      document.fonts.ready.then(() => { if (track.current === trigger) trigger.refresh(); });
+      return () => {
+        track.current = null;
+        section.style.removeProperty("--progress");
+      };
     });
     return () => media.revert();
   }, []);
@@ -229,7 +243,7 @@ function Landing() {
           </small>
         </div>
       </section>
-      <section ref={timeline} className="wrap split" id="timeline">
+      <section ref={timeline} className="wrap split" id="timeline" data-level={mode}>
         <div>
           <h4>01 / TIME MACHINE</h4>
           <h2>
@@ -245,26 +259,44 @@ function Landing() {
               <button
                 aria-pressed={mode === i}
                 key={x}
-                onClick={() => change(i)}
+                onClick={() => selectLevel(i)}
               >
+                {i === 0 ? <CodeXml /> : i === 1 ? <BookOpen /> : <Gamepad2 />}
                 {x}
               </button>
             ))}
           </div>
         </div>
-        <div>
+        <div className="console-preview">
+          <div className="level-bar">
+            <b>LEVEL 0{mode + 1} / 03</b>
+            <span>{modes[mode]}</span>
+            <i aria-hidden="true" />
+          </div>
           <Desktop mode={mode} />
+          <div className="level-path">
+            <div className="rail" aria-hidden="true">
+              <span className="runner">
+                <svg viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges">
+                  <path d="M4 1h8v2h2v2h2v7h-3v2h2v2h-5v-3H6v3H1v-2h2v-2H0V5h2V3h2z"/>
+                  <path fill="white" d="M3 5h10v5H3z"/>
+                  <path fill="#19191b" d="M6 6h2v3H6zm4 0h2v3h-2z"/>
+                </svg>
+              </span>
+            </div>
           <input
             type="range"
             aria-label="Workspace timeline"
             min={0}
             max={2}
             value={mode}
-            onChange={(e) => change(+e.target.value)}
+            aria-valuetext={modes[mode]}
+            onChange={(e) => selectLevel(+e.target.value)}
           />
+          </div>
           <div className="times">
             {["09:41", "14:15", "20:30"].map((t, i) => (
-              <button key={t} onClick={() => change(i)}>
+              <button key={t} aria-pressed={mode === i} onClick={() => selectLevel(i)}>
                 {t}
               </button>
             ))}

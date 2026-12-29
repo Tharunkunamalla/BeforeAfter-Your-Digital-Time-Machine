@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -160,6 +162,29 @@ function Landing() {
   const [dark, theme] = useState(false),
     [mode, change] = useState(0),
     [index, expand] = useState(0);
+  const timeline = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const section = timeline.current!;
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      let last = -1;
+      const trigger = ScrollTrigger.create({
+        trigger: section,
+        start: "center center",
+        end: () => "+=" + window.innerHeight * 1.65,
+        pin: true,
+        onUpdate({ progress }) {
+          const next = Math.round(progress * (modes.length - 1));
+          if (last !== next) {
+            last = next;
+            change(next);
+          }
+        },
+      });
+      document.fonts.ready.then(() => trigger.refresh());
+    });
+    return () => media.revert();
+  }, []);
   return (
     <div className={dark ? "site dark" : "site"}>
       <nav>
@@ -204,7 +229,7 @@ function Landing() {
           </small>
         </div>
       </section>
-      <section className="wrap split" id="timeline">
+      <section ref={timeline} className="wrap split" id="timeline">
         <div>
           <h4>01 / TIME MACHINE</h4>
           <h2>

@@ -23,6 +23,7 @@ import { decode, type Portable } from "../../packages/share";
 import logo from "../../logo.svg";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
+import { ScrollCards } from "./ScrollCards";
 const repo =
   "https://github.com/Tharunkunamalla/ReDock";
 const download =
@@ -285,8 +286,9 @@ function Landing() {
           <li><Command /><div><b>Return after class</b><p>Use Ctrl + Alt + Space to find your project and reopen supported resources. Save unfinished edits in their apps first.</p></div></li>
         </ol>
       </section>
+      <ScrollCards />
       <section className="wrap faq" id="faq">
-        <h4>04 / FAQ</h4>
+        <h4>05 / FAQ</h4>
         <h2>Good to know.</h2>
         {faq.map(([q, a]) => (
           <details key={q}>

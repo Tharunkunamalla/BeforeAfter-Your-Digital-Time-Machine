@@ -371,6 +371,16 @@ function Landing() {
         <div className="footer-credit">
           <Brand />
           <div>Your digital time machine</div>
+          <div>
+            Developed by{" "}
+            <a
+              href="https://github.com/Tharunkunamalla"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Tharun Kunamalla <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
           <a className="contribute" href={repo + "/issues"}>
             <GitPullRequest /> Open to contributions <ArrowUpRight />
           </a>
